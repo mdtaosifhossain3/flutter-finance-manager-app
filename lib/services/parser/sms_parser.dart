@@ -61,6 +61,9 @@ const titleKeysEn = {
   'sms_debit': 'Debit',
 };
 
+/// Category every bKash / Nagad / bank income and expense starts in.
+const mobileBankingKey = 'mobile_banking';
+
 final _inbound = RegExp(r'cash in|add money|added|deposit');
 
 class SmsParser {
@@ -186,31 +189,31 @@ class SmsParser {
     if (lower.contains('recharge') ||
         lower.contains('top up') ||
         lower.contains('top-up')) {
-      return build(SmsKind.expense, 'bills_utilities', 'sms_recharge');
+      return build(SmsKind.expense, mobileBankingKey, 'sms_recharge');
     }
     if (lower.contains('bill')) {
-      return build(SmsKind.expense, 'bills_utilities', 'sms_bill');
+      return build(SmsKind.expense, mobileBankingKey, 'sms_bill');
     }
     if (lower.contains('received') ||
         lower.contains('credited') ||
         lower.contains('deposited') ||
         lower.contains('remittance') ||
         lower.contains('cashback')) {
-      return build(SmsKind.income, 'miscellaneous_income', 'sms_received_from');
+      return build(SmsKind.income, mobileBankingKey, 'sms_received_from');
     }
     if (lower.contains('send money') ||
         lower.contains('sent') ||
         lower.contains('transferred to')) {
-      return build(SmsKind.expense, 'miscellaneous_expense', 'sms_sent_to');
+      return build(SmsKind.expense, mobileBankingKey, 'sms_sent_to');
     }
     if (lower.contains('payment') ||
         lower.contains('paid') ||
         lower.contains('purchase') ||
         lower.contains('pos ')) {
-      return build(SmsKind.expense, 'shopping', 'sms_payment_to');
+      return build(SmsKind.expense, mobileBankingKey, 'sms_payment_to');
     }
     if (_isDebit(lower)) {
-      return build(SmsKind.expense, 'miscellaneous_expense', 'sms_debit');
+      return build(SmsKind.expense, mobileBankingKey, 'sms_debit');
     }
     return null;
   }

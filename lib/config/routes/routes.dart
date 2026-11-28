@@ -11,14 +11,13 @@ import 'package:finance_manager_app/views/notificationView/notification_view.dar
 import 'package:finance_manager_app/views/reminderView/reminder_view.dart';
 import 'package:finance_manager_app/views/reportView/report_view.dart';
 import 'package:finance_manager_app/views/savingsView/savings_view.dart';
+import 'package:finance_manager_app/views/settingView/pages/features_view.dart';
 import 'package:finance_manager_app/views/settingView/setting_view.dart';
 import 'package:finance_manager_app/views/splashView/splash_view.dart';
 import 'package:finance_manager_app/views/givenTakenView/given_taken_view.dart';
 import 'package:finance_manager_app/views/givenTakenView/pages/add_edit_person_view.dart';
 import 'package:finance_manager_app/views/givenTakenView/pages/person_details_view.dart';
 import 'package:finance_manager_app/views/givenTakenView/pages/add_edit_transaction_view.dart';
-import 'package:finance_manager_app/views/authView/phnVerificationView/phone_verification_view.dart';
-import 'package:finance_manager_app/views/authView/registerView/register_view.dart';
 import 'package:finance_manager_app/views/insightsView/insights_view.dart';
 import 'package:finance_manager_app/views/zakatView/zakat_view.dart';
 import 'package:finance_manager_app/views/festivalView/festival_planner_view.dart';
@@ -41,16 +40,6 @@ class Routes {
       transition: Transition.rightToLeft,
     ),
 
-    GetPage(
-      name: RoutesName.loginView,
-      page: () => const PhoneVerificationView(),
-      transition: Transition.rightToLeft,
-    ),
-    GetPage(
-      name: RoutesName.registerView,
-      page: () => const RegisterView(),
-      transition: Transition.rightToLeft,
-    ),
     GetPage(
       name: RoutesName.mainView,
       page: () => MainView(),
@@ -99,6 +88,11 @@ class Routes {
     GetPage(
       name: RoutesName.settingView,
       page: () => SettingsPage(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RoutesName.featuresView,
+      page: () => const FeaturesView(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

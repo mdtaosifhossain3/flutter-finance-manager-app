@@ -16,26 +16,47 @@ class WalletProvider with ChangeNotifier {
 
   List<WalletBalance> _wallets = [];
   List<WalletTransfer> _transfers = [];
-  Map<String, int> _openings = {};
+  Map<String, WalletStart> _openings = {};
   bool _isLoading = false;
 
   List<WalletBalance> get wallets => _wallets;
   List<WalletTransfer> get transfers => _transfers;
   bool get isLoading => _isLoading;
   int get total => _wallets.fold(0, (s, w) => s + w.balance);
+  int get monthIn => _wallets.fold(0, (s, w) => s + w.monthIn);
+  int get monthOut => _wallets.fold(0, (s, w) => s + w.monthOut);
+
+  static DateTime get _monthStart {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month);
+  }
 
   Future<void> load() async {
     _isLoading = true;
     notifyListeners();
     try {
-      _openings = await _db.getOpenings();
       _transfers = await _db.getTransfers();
       final rows = await _txDb.getAllNotes();
+      final transactions = rows.map(TransactionModel.fromMap).toList();
+      _openings = await _db.getOpenings();
+      await _fillStarts(transactions);
       _wallets = WalletCalculator.balances(
-        openings: _openings,
-        transactions: rows.map(TransactionModel.fromMap).toList(),
+        openings: {for (final e in _openings.entries) e.key: e.value.opening},
+        starts: {
+          for (final e in _openings.entries)
+            if (e.value.since case final d?) e.key: d,
+        },
+        since: _monthStart,
+        transactions: transactions,
         transfers: _transfers,
       );
+      // Wallets that only showed up through activity start this month.
+      for (final w in _wallets) {
+        if (!_openings.containsKey(w.info.method)) {
+          await _db.setOpening(w.info.method, 0, _monthStart);
+          _openings[w.info.method] = WalletStart(0, _monthStart);
+        }
+      }
     } catch (e) {
       debugPrint('WalletProvider.load: $e');
     } finally {
@@ -44,21 +65,48 @@ class WalletProvider with ChangeNotifier {
     }
   }
 
-  /// Sets the opening balance so the wallet shows [actualBalance] now.
-  Future<void> setCurrentBalance(WalletBalance wallet, int actualBalance) async {
-    await _db.setOpening(
-      wallet.info.method,
-      WalletCalculator.openingFor(wallet, actualBalance),
+  /// Wallets saved before start dates existed counted every transaction
+  /// ever. A balance the user set is kept as it is today; the rest start
+  /// this month.
+  Future<void> _fillStarts(List<TransactionModel> transactions) async {
+    final old = {
+      for (final e in _openings.entries)
+        if (e.value.since == null) e.key: e.value.opening,
+    };
+    if (old.isEmpty) return;
+    final allTime = WalletCalculator.balances(
+      openings: old,
+      transactions: transactions,
+      transfers: _transfers,
     );
+    final now = DateTime.now();
+    for (final w in allTime) {
+      final m = w.info.method;
+      final opening = old[m];
+      if (opening == null) continue;
+      final start = opening == 0
+          ? WalletStart(0, _monthStart)
+          : WalletStart(w.balance, now);
+      await _db.setOpening(m, start.opening, start.since!);
+      _openings[m] = start;
+    }
+  }
+
+  /// The wallet has [actualBalance] now; later entries change it.
+  Future<void> setCurrentBalance(
+    WalletBalance wallet,
+    int actualBalance,
+  ) async {
+    await _db.setOpening(wallet.info.method, actualBalance, DateTime.now());
     await load();
   }
 
   Future<void> addWallet(String method) async {
     if (_wallets.any((w) => w.info.method == method)) return;
-    await _db.setOpening(method, 0);
+    await _db.setOpening(method, 0, _monthStart);
     // Keep the default wallets visible once the user starts customizing.
     for (final m in defaultWalletMethods) {
-      if (!_openings.containsKey(m)) await _db.setOpening(m, 0);
+      if (!_openings.containsKey(m)) await _db.setOpening(m, 0, _monthStart);
     }
     await load();
   }

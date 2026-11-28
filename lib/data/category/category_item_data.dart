@@ -25,5 +25,6 @@ final List<CategoryItemModel> categoryItems = [
   CategoryItemModel('repairs', "repair", Color(0xFF95A5A6)),
   CategoryItemModel('pets', "pets", Color(0xFF8D6E63)),
   CategoryItemModel('sports', "sports", Color(0xFF45AAF2)),
+  CategoryItemModel('mobile_banking', "phone", Color(0xFFE2136E)),
   CategoryItemModel('miscellaneous_expense', "other", Color(0xFFB2BEC3)),
 ];

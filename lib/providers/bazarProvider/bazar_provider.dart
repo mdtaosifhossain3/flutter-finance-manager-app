@@ -2,6 +2,7 @@ import 'package:finance_manager_app/config/db/local/bazar_db/bazar_db_helper.dar
 import 'package:finance_manager_app/config/enums/enums.dart';
 import 'package:finance_manager_app/data/category/category_item_data.dart';
 import 'package:finance_manager_app/models/bazarModel/bazar_item_model.dart';
+import 'package:finance_manager_app/models/bazarModel/bazar_quantity.dart';
 import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -75,7 +76,9 @@ class BazarProvider with ChangeNotifier {
     final groceries = categoryItems.firstWhere((c) => c.key == 'groceries');
     final notes = bought
         .map((i) {
-          final qty = i.quantity.isEmpty ? '' : ' (${i.quantity})';
+          final qty = i.quantity.isEmpty
+              ? ''
+              : ' (${BazarQuantity.display(i.quantity)})';
           return '${i.name}$qty: ৳${i.currentPrice}';
         })
         .join('\n');

@@ -1,6 +1,7 @@
 import 'package:finance_manager_app/config/myColors/app_colors.dart';
 import 'package:finance_manager_app/globalWidgets/custom_appbar.dart';
 import 'package:finance_manager_app/models/bazarModel/bazar_item_model.dart';
+import 'package:finance_manager_app/models/bazarModel/bazar_quantity.dart';
 import 'package:finance_manager_app/providers/bazarProvider/bazar_provider.dart';
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
@@ -186,7 +187,7 @@ class _BazarListViewState extends State<BazarListView> {
 
   Widget _itemTile(BazarItem item, BazarProvider provider) {
     final subtitle = <String>[
-      if (item.quantity.isNotEmpty) item.quantity,
+      if (item.quantity.isNotEmpty) BazarQuantity.display(item.quantity),
       if (item.lastPrice > 0)
         '${'bazar_last_time'.tr}: ${_taka(item.lastPrice)}',
     ].join('  •  ');
@@ -243,8 +244,8 @@ class _BazarListViewState extends State<BazarListView> {
   }
 }
 
-/// Asks for the price paid (and quantity) for one item. Pops with
-/// `(price, quantity)`, or null when cancelled.
+/// Asks for the price paid and, optionally, how much in kg or gm. Pops
+/// with `(price, quantity)`, or null when cancelled.
 ///
 /// The controllers live in this State so they are disposed only after the
 /// dialog's closing animation, when its TextFields are gone.
@@ -258,62 +259,202 @@ class _PriceDialog extends StatefulWidget {
 }
 
 class _PriceDialogState extends State<_PriceDialog> {
+  /// One-tap amounts for each unit.
+  static const _quick = {
+    BazarUnit.kg: ['0.5', '1', '2', '5'],
+    BazarUnit.gm: ['100', '250', '500', '750'],
+  };
+
+  late final BazarQuantity? _old = BazarQuantity.tryParse(widget.item.quantity);
   late final _price = TextEditingController(
     text: widget.item.lastPrice > 0 ? '${widget.item.lastPrice}' : '',
   );
-  late final _qty = TextEditingController(text: widget.item.quantity);
+  late final _amount = TextEditingController(text: _old?.amount ?? '');
+  late BazarUnit _unit = _old?.unit ?? BazarUnit.kg;
 
   @override
   void dispose() {
     _price.dispose();
-    _qty.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
-  void _save() {
-    final value = int.tryParse(_price.text.trim());
-    if (value == null || value <= 0) return;
-    Navigator.pop(context, (value, _qty.text.trim()));
+  int? get _priceValue {
+    final v = int.tryParse(_price.text.trim());
+    return v == null || v <= 0 ? null : v;
   }
+
+  String get _quantity {
+    final a = _amount.text.trim();
+    if (a.isEmpty) {
+      // Keep an older free-text quantity ("1 dozen") the user didn't touch.
+      return _old == null ? widget.item.quantity : '';
+    }
+    return BazarQuantity(a, _unit).stored;
+  }
+
+  void _save() {
+    final value = _priceValue;
+    if (value == null) return;
+    Navigator.pop(context, (value, _quantity));
+  }
+
+  InputDecoration _field({String? hint, String? prefix}) => InputDecoration(
+    hintText: hint,
+    prefixText: prefix,
+    filled: true,
+    isDense: true,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    return AlertDialog(
-      title: Text(item.name),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _price,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: 'bazar_price_paid'.tr,
-              prefixText: '৳ ',
-              helperText: item.lastPrice > 0
-                  ? '${'bazar_last_time'.tr}: ${_taka(item.lastPrice)}'
-                  : null,
+    final textTheme = Theme.of(context).textTheme;
+    final label = textTheme.labelLarge?.copyWith(
+      color: AppColors.textSecondary,
+    );
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: AppColors.primaryBlue.withValues(
+                    alpha: 0.12,
+                  ),
+                  child: const Icon(
+                    Icons.shopping_basket_outlined,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.name,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _qty,
-            decoration: InputDecoration(
-              labelText: 'bazar_quantity'.tr,
-              hintText: 'bazar_quantity_hint'.tr,
+            if (item.lastPrice > 0) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${'bazar_last_time'.tr}: ${_taka(item.lastPrice)}'
+                  '${item.quantity.isEmpty ? '' : ' • ${BazarQuantity.display(item.quantity)}'}',
+                  style: textTheme.bodySmall,
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            Text('bazar_price_paid'.tr, style: label),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _price,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _save(),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: _field(hint: '0', prefix: '৳ '),
             ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('cancel'.tr),
+            const SizedBox(height: 18),
+            Text('bazar_quantity_optional'.tr, style: label),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*\.?\d{0,3}'),
+                      ),
+                    ],
+                    onChanged: (_) => setState(() {}),
+                    decoration: _field(
+                      hint: _unit == BazarUnit.kg ? '1' : '500',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SegmentedButton<BazarUnit>(
+                  segments: [
+                    for (final u in BazarUnit.values)
+                      ButtonSegment(value: u, label: Text(u.labelKey.tr)),
+                  ],
+                  selected: {_unit},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => _unit = s.first),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final v in _quick[_unit]!)
+                  ChoiceChip(
+                    label: Text(BazarQuantity(v, _unit).label),
+                    selected: _amount.text.trim() == v,
+                    onSelected: (_) => setState(() => _amount.text = v),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('cancel'.tr),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _priceValue == null ? null : _save,
+                    child: Text('save'.tr),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        TextButton(onPressed: _save, child: Text('save'.tr)),
-      ],
+      ),
     );
   }
 }

@@ -10,10 +10,13 @@ class WalletInfo {
 
   const WalletInfo(this.method, this.icon, this.color);
 
-  bool get isMobileWallet =>
-      const {'bkash', 'nagad', 'rocket', 'upay', 'mobileWallet'}.contains(
-        method,
-      );
+  bool get isMobileWallet => const {
+    'bkash',
+    'nagad',
+    'rocket',
+    'upay',
+    'mobileWallet',
+  }.contains(method);
 }
 
 /// Same keys as the payment methods on the transaction form.
@@ -26,7 +29,11 @@ const List<WalletInfo> allWallets = [
   WalletInfo('bankTransfer', Icons.account_balance_outlined, Color(0xFF2563EB)),
   WalletInfo('debitCard', Icons.credit_card, Color(0xFF0891B2)),
   WalletInfo('creditCard', Icons.credit_card, Color(0xFF7C3AED)),
-  WalletInfo('mobileWallet', Icons.account_balance_wallet_outlined, Color(0xFF64748B)),
+  WalletInfo(
+    'mobileWallet',
+    Icons.account_balance_wallet_outlined,
+    Color(0xFF64748B),
+  ),
   WalletInfo('check', Icons.receipt_long_outlined, Color(0xFF78716C)),
 ];
 
@@ -35,7 +42,11 @@ const defaultWalletMethods = ['cash', 'bkash', 'nagad'];
 
 WalletInfo walletInfo(String method) => allWallets.firstWhere(
   (w) => w.method == method,
-  orElse: () => WalletInfo(method, Icons.account_balance_wallet_outlined, const Color(0xFF64748B)),
+  orElse: () => WalletInfo(
+    method,
+    Icons.account_balance_wallet_outlined,
+    const Color(0xFF64748B),
+  ),
 );
 
 /// Money moved between two of the user's own wallets (cash out, cash in,
@@ -85,13 +96,29 @@ class WalletTransfer {
   );
 }
 
+/// A wallet's saved balance: [opening] on [since]; only entries from
+/// [since] on change it.
+class WalletStart {
+  final int opening;
+  final DateTime? since;
+
+  const WalletStart(this.opening, [this.since]);
+}
+
 class WalletBalance {
   final WalletInfo info;
   final int opening;
+
+  /// Totals since [since] (all time when null).
   final int income;
   final int expense;
   final int transferIn;
   final int transferOut;
+
+  /// Money in and out of this wallet this month, transfers included.
+  final int monthIn;
+  final int monthOut;
+  final DateTime? since;
 
   const WalletBalance({
     required this.info,
@@ -100,6 +127,9 @@ class WalletBalance {
     this.expense = 0,
     this.transferIn = 0,
     this.transferOut = 0,
+    this.monthIn = 0,
+    this.monthOut = 0,
+    this.since,
   });
 
   int get balance => opening + income - expense + transferIn - transferOut;

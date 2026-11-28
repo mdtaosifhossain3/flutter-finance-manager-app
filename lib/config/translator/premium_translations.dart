@@ -4,6 +4,66 @@
 // Merged into AppTranslations.
 
 const Map<String, String> premiumTranslationsEn = {
+  // Premium access
+  'premium': 'Premium',
+  'get_premium': 'Get Premium',
+  'pro_popup_title': 'Unlock everything',
+  'pro_popup_amount': '৳89',
+  'pro_popup_period': '/ month',
+  'pro_popup_number': 'bKash number',
+  'pro_continue': 'Continue',
+  'pro_pay_bkash': 'Pay with bKash',
+  'pro_charge_pending':
+      'We could not charge your bKash. Please check your balance and try again later.',
+  'pro_checking': 'Checking your subscription…',
+  'pro_see_features': 'See all features',
+  'pro_ok': 'OK',
+  'pro_already_title': 'You already have Premium',
+  'pro_turn_on_internet': 'Please turn on your internet and try again.',
+  'pro_payment_open_failed': 'Could not open bKash. Please try again.',
+  'pro_payment_processing':
+      'Your payment is being confirmed. Premium will turn on shortly.',
+  'pro_payment_failed': 'The payment was not completed. Please try again.',
+  'pro_activated': 'Premium is active. Enjoy all the features!',
+  'pro_unsubscribe_failed': 'Could not unsubscribe. Please try again.',
+  'pro_no_number': 'No subscribed number was found on this phone.',
+
+  // Delete data
+  'delete_data': 'Delete data',
+  'delete_data_title': 'Delete all data?',
+  'delete_data_message':
+      'All your transactions, budgets, savings, notes and other records will be removed from this phone. This cannot be undone.',
+  'delete_data_pro_note': 'Your Premium subscription stays active.',
+  'delete_data_done': 'All your data has been deleted.',
+  'delete_data_failed': 'Some data could not be deleted. Please try again.',
+
+  // Features page
+  'app_features': 'App features',
+  'features_free': 'Free',
+  'features_premium': 'Premium',
+  'features_is_active': 'Premium is active',
+  'features_upgrade_desc': 'Unlock every feature for ৳89 / month.',
+  'feature_manual_desc':
+      'Add income and expenses by hand, as many as you like.',
+  'feature_home_desc': 'See your balance and spending at a glance.',
+  'feature_report_desc': 'Weekly and monthly reports with charts.',
+  'feature_csv_desc': 'Save your transactions as an Excel file.',
+  'feature_theme_desc': 'Light or dark theme, in Bangla or English.',
+  'feature_ai_desc': 'Type or say what you spent and it is added for you.',
+  'feature_sms_desc': 'Turn bKash, Nagad and bank SMS into entries.',
+  'feature_auto_sync_desc': 'Get asked to add each transaction as it happens.',
+  'feature_receipt_desc': 'Scan a receipt to add the expense.',
+  'feature_given_taken_desc': 'Keep track of money you lent and borrowed.',
+  'feature_budget_desc': 'Set spending limits and get alerts.',
+  'feature_reminder_desc': 'Never forget a payment or task.',
+  'feature_savings_desc': 'Save towards your goals step by step.',
+  'feature_note_desc': 'Keep your money notes in one place.',
+  'feature_wallet_desc': 'Track cash, bKash, Nagad and bank balances.',
+  'feature_recurring_desc': 'Rent and regular bills, remembered for you.',
+  'feature_insights_desc': 'Spending insights, streaks and badges.',
+  'feature_bazar_desc': 'Make a shopping list and record what it cost.',
+  'feature_festival_desc': 'Plan your Eid and festival spending.',
+  'feature_zakat_desc': 'Work out how much zakat you owe.',
   'security_data': 'Data',
 
   // CSV export
@@ -139,6 +199,9 @@ const Map<String, String> premiumTranslationsEn = {
   'bazar_last_time': 'Last time',
   'bazar_quantity': 'Quantity',
   'bazar_quantity_hint': 'e.g. 5 kg',
+  'bazar_quantity_optional': 'Quantity (optional)',
+  'bazar_unit_kg': 'kg',
+  'bazar_unit_gm': 'gm',
   'bazar_finish': 'Save bazar',
   'bazar_finish_confirm':
       'Save @amount as one Groceries expense? Prices will be remembered for next time.',
@@ -166,7 +229,7 @@ const Map<String, String> premiumTranslationsEn = {
   'could_not_open_app': 'Could not open the app',
 
   // Unsubscribe summary
-  'lose_title': 'If you leave, you will lose:',
+  'lose_title': 'What you have built so far:',
   'lose_entries': '@count transactions',
   'lose_months': '@count months of history',
   'lose_tracked': '@amount tracked',
@@ -175,7 +238,7 @@ const Map<String, String> premiumTranslationsEn = {
   'lose_people': 'Dhar-baki records with @count people',
   'lose_notes': '@count notes',
   'lose_footer':
-      'This data is stored only on this phone and cannot be recovered.',
+      'Your data stays on this phone, but Premium features will lock until you subscribe again.',
   // Wallets
   'wallets': 'Wallets',
   'wallet': 'Wallet',
@@ -185,8 +248,12 @@ const Map<String, String> premiumTranslationsEn = {
   'total_balance': 'Total balance',
   'current_balance': 'Current balance',
   'set_current_balance_desc':
-      'Enter how much is in this wallet right now. Future entries will update it.',
-  'wallet_tap_hint': 'Tap a wallet to set its real balance.',
+      'Enter how much is in this wallet right now. Only entries after this change it.',
+  'wallet_tap_hint': 'Tap to set balance',
+  'wallet_this_month': 'This month',
+  'wallet_in': 'Money in',
+  'wallet_out': 'Money out',
+  'wallet_since': 'Counting entries from @date',
   'recent_transfers': 'Recent transfers',
   'transfer': 'Transfer',
   'transfer_cash_out': 'Transfer / Cash out',
@@ -222,6 +289,14 @@ const Map<String, String> premiumTranslationsEn = {
   'sms_sent_to': 'Sent to',
   'sms_payment_to': 'Payment to',
   'sms_debit': 'Debit',
+  'mobile_banking': 'Mobile Banking',
+  'mb_received': 'Received',
+  'mb_sent': 'Sent',
+  'mb_payment': 'Payment',
+  'sms_contacts_title': 'Show contact names',
+  'sms_contacts_help':
+      'Shows the name saved in your phone instead of only the number. Contacts are read on this phone only and never uploaded.',
+  'sms_contacts_ok': 'Names from your contacts are shown',
 
   // Recurring
   'recurring_bills': 'Bills & Recurring',
@@ -292,6 +367,8 @@ const Map<String, String> premiumTranslationsEn = {
   'receipt_raw_text': 'Text read from the receipt',
   'receipt_save': 'Save expense with receipt',
   'receipt_saved': 'Expense and receipt saved',
+  'receipt_saved_other_date':
+      'Saved on @date (the receipt\'s date), so it isn\'t in the current home list. Find it in that month\'s report.',
   'receipt_cancel': 'Cancel',
   'receipt_save_anyway': 'Save anyway',
   'receipt_duplicate_title': 'Possible duplicate',
@@ -349,6 +426,65 @@ const Map<String, String> premiumTranslationsEn = {
 };
 
 const Map<String, String> premiumTranslationsBn = {
+  // Premium access
+  'premium': 'প্রিমিয়াম',
+  'get_premium': 'প্রিমিয়াম নিন',
+  'pro_popup_title': 'সব ফিচার চালু করুন',
+  'pro_popup_amount': '৳৮৯',
+  'pro_popup_period': '/ মাস',
+  'pro_popup_number': 'bKash নম্বর',
+  'pro_continue': 'এগিয়ে যান',
+  'pro_pay_bkash': 'bKash-এ পেমেন্ট করুন',
+  'pro_charge_pending':
+      'আপনার bKash থেকে টাকা কাটা যায়নি। ব্যালেন্স দেখে পরে আবার চেষ্টা করুন।',
+  'pro_checking': 'আপনার সাবস্ক্রিপশন যাচাই হচ্ছে…',
+  'pro_see_features': 'সব ফিচার দেখুন',
+  'pro_ok': 'ঠিক আছে',
+  'pro_already_title': 'আপনার প্রিমিয়াম চালু আছে',
+  'pro_turn_on_internet': 'অনুগ্রহ করে ইন্টারনেট চালু করে আবার চেষ্টা করুন।',
+  'pro_payment_open_failed': 'bKash খোলা যায়নি। আবার চেষ্টা করুন।',
+  'pro_payment_processing':
+      'আপনার পেমেন্ট যাচাই হচ্ছে। একটু পরেই প্রিমিয়াম চালু হবে।',
+  'pro_payment_failed': 'পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করুন।',
+  'pro_activated': 'প্রিমিয়াম চালু হয়েছে। সব ফিচার উপভোগ করুন!',
+  'pro_unsubscribe_failed': 'আনসাবস্ক্রাইব করা যায়নি। আবার চেষ্টা করুন।',
+  'pro_no_number': 'এই ফোনে কোনো সাবস্ক্রাইব করা নম্বর পাওয়া যায়নি।',
+
+  // Delete data
+  'delete_data': 'ডেটা মুছে ফেলুন',
+  'delete_data_title': 'সব ডেটা মুছে ফেলবেন?',
+  'delete_data_message':
+      'আপনার সব লেনদেন, বাজেট, সঞ্চয়, নোট ও অন্যান্য হিসাব এই ফোন থেকে মুছে যাবে। এটি আর ফিরিয়ে আনা যাবে না।',
+  'delete_data_pro_note': 'আপনার প্রিমিয়াম সাবস্ক্রিপশন চালু থাকবে।',
+  'delete_data_done': 'আপনার সব ডেটা মুছে ফেলা হয়েছে।',
+  'delete_data_failed': 'কিছু ডেটা মোছা যায়নি। আবার চেষ্টা করুন।',
+
+  // Features page
+  'app_features': 'অ্যাপের ফিচারসমূহ',
+  'features_free': 'ফ্রি',
+  'features_premium': 'প্রিমিয়াম',
+  'features_is_active': 'প্রিমিয়াম চালু আছে',
+  'features_upgrade_desc': 'মাসে ৳৮৯-তে সব ফিচার চালু করুন।',
+  'feature_manual_desc': 'আয় ও খরচ নিজে যোগ করুন, যত খুশি।',
+  'feature_home_desc': 'ব্যালেন্স ও খরচ এক নজরে দেখুন।',
+  'feature_report_desc': 'চার্টসহ সাপ্তাহিক ও মাসিক রিপোর্ট।',
+  'feature_csv_desc': 'লেনদেন এক্সেল ফাইলে সেভ করুন।',
+  'feature_theme_desc': 'লাইট বা ডার্ক থিম, বাংলা বা ইংরেজিতে।',
+  'feature_ai_desc': 'কী খরচ করলেন লিখুন বা বলুন, বাকিটা অ্যাপ করবে।',
+  'feature_sms_desc': 'bKash, Nagad ও ব্যাংকের SMS থেকে হিসাব যোগ করুন।',
+  'feature_auto_sync_desc': 'প্রতিটি লেনদেনের সময়ই যোগ করার অপশন পান।',
+  'feature_receipt_desc': 'রসিদ স্ক্যান করে খরচ যোগ করুন।',
+  'feature_given_taken_desc': 'কাকে কত দিলেন ও নিলেন, তার হিসাব রাখুন।',
+  'feature_budget_desc': 'খরচের সীমা ঠিক করুন, সতর্কবার্তা পান।',
+  'feature_reminder_desc': 'কোনো পেমেন্ট বা কাজ আর ভুলবেন না।',
+  'feature_savings_desc': 'লক্ষ্য ঠিক করে ধাপে ধাপে সঞ্চয় করুন।',
+  'feature_note_desc': 'টাকার সব নোট এক জায়গায় রাখুন।',
+  'feature_wallet_desc': 'ক্যাশ, bKash, Nagad ও ব্যাংকের ব্যালেন্স দেখুন।',
+  'feature_recurring_desc': 'ভাড়া ও নিয়মিত বিল মনে রাখবে অ্যাপ।',
+  'feature_insights_desc': 'খরচের বিশ্লেষণ, ধারা ও ব্যাজ।',
+  'feature_bazar_desc': 'বাজারের তালিকা করুন, দামও লিখে রাখুন।',
+  'feature_festival_desc': 'ঈদ ও উৎসবের খরচের পরিকল্পনা করুন।',
+  'feature_zakat_desc': 'আপনার যাকাতের পরিমাণ হিসাব করুন।',
   'security_data': 'ডেটা',
 
   // CSV export
@@ -481,6 +617,9 @@ const Map<String, String> premiumTranslationsBn = {
   'bazar_last_time': 'গতবার',
   'bazar_quantity': 'পরিমাণ',
   'bazar_quantity_hint': 'যেমন: ৫ কেজি',
+  'bazar_quantity_optional': 'পরিমাণ (ঐচ্ছিক)',
+  'bazar_unit_kg': 'কেজি',
+  'bazar_unit_gm': 'গ্রাম',
   'bazar_finish': 'বাজার সেভ করুন',
   'bazar_finish_confirm':
       '@amount একটি মুদি খরচ হিসেবে সেভ করবেন? দামগুলো পরেরবারের জন্য মনে রাখা হবে।',
@@ -508,7 +647,7 @@ const Map<String, String> premiumTranslationsBn = {
   'could_not_open_app': 'অ্যাপটি খোলা যায়নি',
 
   // Unsubscribe summary
-  'lose_title': 'চলে গেলে আপনি হারাবেন:',
+  'lose_title': 'এ পর্যন্ত আপনার হিসাব:',
   'lose_entries': '@countটি লেনদেন',
   'lose_months': '@count মাসের হিসাব',
   'lose_tracked': 'মোট @amount-এর হিসাব',
@@ -516,7 +655,8 @@ const Map<String, String> premiumTranslationsBn = {
   'lose_goals': '@countটি সঞ্চয় লক্ষ্য',
   'lose_people': '@count জনের ধার-বাকির হিসাব',
   'lose_notes': '@countটি নোট',
-  'lose_footer': 'এই ডেটা শুধু এই ফোনেই আছে, পরে আর ফিরে পাওয়া যাবে না।',
+  'lose_footer':
+      'আপনার ডেটা এই ফোনেই থাকবে, তবে আবার সাবস্ক্রাইব না করা পর্যন্ত প্রিমিয়াম ফিচার বন্ধ থাকবে।',
   // Wallets
   'wallets': 'ওয়ালেট',
   'wallet': 'ওয়ালেট',
@@ -526,8 +666,12 @@ const Map<String, String> premiumTranslationsBn = {
   'total_balance': 'মোট ব্যালেন্স',
   'current_balance': 'বর্তমান ব্যালেন্স',
   'set_current_balance_desc':
-      'এই ওয়ালেটে এখন কত টাকা আছে লিখুন। পরের হিসাবগুলো এর সাথে যোগ-বিয়োগ হবে।',
-  'wallet_tap_hint': 'আসল ব্যালেন্স ঠিক করতে ওয়ালেটে ট্যাপ করুন।',
+      'এই ওয়ালেটে এখন কত টাকা আছে লিখুন। শুধু এর পরের হিসাবগুলো যোগ-বিয়োগ হবে।',
+  'wallet_tap_hint': 'ব্যালেন্স ঠিক করতে ট্যাপ করুন',
+  'wallet_this_month': 'এই মাসে',
+  'wallet_in': 'এসেছে',
+  'wallet_out': 'গেছে',
+  'wallet_since': '@date থেকে হিসাব হচ্ছে',
   'recent_transfers': 'সাম্প্রতিক ট্রান্সফার',
   'transfer': 'ট্রান্সফার',
   'transfer_cash_out': 'ট্রান্সফার / ক্যাশ আউট',
@@ -563,6 +707,14 @@ const Map<String, String> premiumTranslationsBn = {
   'sms_sent_to': 'টাকা পাঠিয়েছেন',
   'sms_payment_to': 'পেমেন্ট',
   'sms_debit': 'ডেবিট',
+  'mobile_banking': 'মোবাইল ব্যাংকিং',
+  'mb_received': 'পেয়েছেন',
+  'mb_sent': 'পাঠিয়েছেন',
+  'mb_payment': 'পেমেন্ট',
+  'sms_contacts_title': 'কন্টাক্টের নাম দেখান',
+  'sms_contacts_help':
+      'শুধু নম্বরের বদলে ফোনে সেভ করা নাম দেখাবে। কন্টাক্ট শুধু এই ফোনেই পড়া হয়, কোথাও পাঠানো হয় না।',
+  'sms_contacts_ok': 'কন্টাক্ট থেকে নাম দেখানো হচ্ছে',
 
   // Recurring
   'recurring_bills': 'বিল ও নিয়মিত খরচ',
@@ -632,6 +784,8 @@ const Map<String, String> premiumTranslationsBn = {
   'receipt_raw_text': 'রসিদ থেকে পড়া লেখা',
   'receipt_save': 'রসিদসহ খরচ সংরক্ষণ করুন',
   'receipt_saved': 'খরচ ও রসিদ সংরক্ষণ হয়েছে',
+  'receipt_saved_other_date':
+      'রসিদের তারিখ @date অনুযায়ী সংরক্ষণ হয়েছে, তাই এখনকার হোম তালিকায় নেই। ওই মাসের রিপোর্টে দেখুন।',
   'receipt_cancel': 'বাতিল',
   'receipt_save_anyway': 'তবুও সংরক্ষণ করুন',
   'receipt_duplicate_title': 'সম্ভবত আগেই যোগ করা হয়েছে',

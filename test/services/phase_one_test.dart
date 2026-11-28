@@ -6,17 +6,21 @@ import 'package:finance_manager_app/services/recurring/recurring_schedule.dart';
 import 'package:finance_manager_app/services/wallet/wallet_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-TransactionModel tx(String method, int amount, {bool income = false}) =>
-    TransactionModel(
-      type: income ? TransactionType.income : TransactionType.expense,
-      date: DateTime(2026, 10, 1),
-      title: 't',
-      amount: amount,
-      paymentMethod: method,
-      icon: 'food',
-      iconBgColor: 0,
-      categoryKey: 'food_dining',
-    );
+TransactionModel tx(
+  String method,
+  int amount, {
+  bool income = false,
+  DateTime? date,
+}) => TransactionModel(
+  type: income ? TransactionType.income : TransactionType.expense,
+  date: date ?? DateTime(2026, 10, 1),
+  title: 't',
+  amount: amount,
+  paymentMethod: method,
+  icon: 'food',
+  iconBgColor: 0,
+  categoryKey: 'food_dining',
+);
 
 void main() {
   final now = DateTime(2026, 10, 29, 9);
@@ -65,7 +69,7 @@ void main() {
         'TrxID BJT0000002 at 29/10/2026 12:00',
       )!;
       expect(pay.kind, SmsKind.expense);
-      expect(pay.categoryKey, 'shopping');
+      expect(pay.categoryKey, 'mobile_banking');
       expect(pay.title, 'Payment to Shwapno');
     });
 
@@ -85,7 +89,7 @@ void main() {
         'Mobile Recharge Tk 100.00 to 01712345678 successful. '
         'Balance Tk 950.00. TrxID BJT0000003 at 29/10/2026 13:00',
       )!;
-      expect(p.categoryKey, 'bills_utilities');
+      expect(p.categoryKey, 'mobile_banking');
       expect(p.title, 'Mobile recharge 01712345678');
       expect(p.kind, SmsKind.expense);
     });
@@ -164,13 +168,32 @@ void main() {
       expect(w.map((b) => b.info.method), defaultWalletMethods);
     });
 
-    test('opening is solved from the real balance', () {
+    test('entries before a wallet\'s start date are not counted', () {
       final w = WalletCalculator.balances(
-        openings: {},
-        transactions: [tx('cash', 300), tx('cash', 1000, income: true)],
+        openings: {'cash': 5000},
+        starts: {'cash': DateTime(2026, 10, 15)},
+        since: DateTime(2026, 10),
+        now: DateTime(2026, 10, 29),
+        transactions: [
+          tx('cash', 9000, date: DateTime(2026, 9, 10)), // last month
+          tx('cash', 300, date: DateTime(2026, 10, 5)), // before the start
+          tx('cash', 200, date: DateTime(2026, 10, 20)),
+          tx('bkash', 700, date: DateTime(2026, 9, 30)), // before this month
+          tx('bkash', 1000, income: true, date: DateTime(2026, 10, 2)),
+        ],
         transfers: [],
-      ).firstWhere((b) => b.info.method == 'cash');
-      expect(WalletCalculator.openingFor(w, 5000), 4300);
+      );
+      final cash = w.firstWhere((b) => b.info.method == 'cash');
+      final bkash = w.firstWhere((b) => b.info.method == 'bkash');
+      expect(cash.balance, 5000 - 200);
+      expect(bkash.balance, 1000);
+      // This month's flow counts everything in the month.
+      expect(cash.monthOut, 500);
+      expect(bkash.monthIn, 1000);
+      expect(bkash.since, DateTime(2026, 10));
+    });
+
+    test('cash-out fee is a percent of the amount', () {
       expect(WalletCalculator.cashOutFee(2000, 1.85), 37);
     });
   });

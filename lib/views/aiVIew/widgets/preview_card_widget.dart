@@ -378,9 +378,19 @@ class _CategoryChip extends StatelessWidget {
   void _pickCategory(BuildContext context) {
     HapticFeedback.selectionClick();
     final provider = context.read<AiProvider>();
-    final categories = transaction.type == TransactionType.income
-        ? incomeCategoryItems
-        : categoryItems;
+    final isIncome = transaction.type == TransactionType.income;
+    final expense = _CategorySection(
+      title: 'ai_section_expense'.tr,
+      type: TransactionType.expense,
+      categories: categoryItems,
+      color: AppColors.error,
+    );
+    final income = _CategorySection(
+      title: 'ai_section_income'.tr,
+      type: TransactionType.income,
+      categories: incomeCategoryItems,
+      color: AppColors.success,
+    );
 
     showModalBottomSheet(
       context: context,
@@ -391,10 +401,12 @@ class _CategoryChip extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) => _CategorySheet(
-        categories: categories,
+        // What the assistant detected comes first.
+        sections: isIncome ? [income, expense] : [expense, income],
         selectedKey: transaction.categoryKey,
-        onSelected: (category) {
-          provider.updateCategory(index, category);
+        selectedType: transaction.type,
+        onSelected: (category, type) {
+          provider.updateCategory(index, category, type: type);
           Navigator.pop(sheetContext);
         },
       ),
@@ -402,14 +414,32 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-class _CategorySheet extends StatelessWidget {
+class _CategorySection {
+  final String title;
+  final TransactionType type;
   final List<CategoryItemModel> categories;
+  final Color color;
+
+  const _CategorySection({
+    required this.title,
+    required this.type,
+    required this.categories,
+    required this.color,
+  });
+}
+
+/// Expense and income categories, one titled section each. Picking from
+/// the other section switches the item between expense and income.
+class _CategorySheet extends StatelessWidget {
+  final List<_CategorySection> sections;
   final String selectedKey;
-  final ValueChanged<CategoryItemModel> onSelected;
+  final TransactionType selectedType;
+  final void Function(CategoryItemModel, TransactionType) onSelected;
 
   const _CategorySheet({
-    required this.categories,
+    required this.sections,
     required this.selectedKey,
+    required this.selectedType,
     required this.onSelected,
   });
 
@@ -419,81 +449,124 @@ class _CategorySheet extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Text(
-              'ai_choose_category'.tr,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+      child: CustomScrollView(
+        shrinkWrap: true,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                'ai_choose_category'.tr,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
-          Flexible(
-            child: GridView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                mainAxisExtent: 92,
+          for (final section in sections) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: section.color,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      section.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: section.color,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              itemCount: categories.length,
-              itemBuilder: (context, i) {
-                final c = categories[i];
-                final selected = c.key == selectedKey;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onSelected(c);
-                  },
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 6),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 48,
-                        height: 48,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: c.color.withValues(
-                            alpha: selected ? 0.25 : 0.1,
-                          ),
-                          shape: BoxShape.circle,
-                          border: selected
-                              ? Border.all(color: c.color, width: 2)
-                              : null,
-                        ),
-                        child: SvgPicture.asset(
-                          "assets/functional_icons/${c.icon}.svg",
-                          colorFilter: ColorFilter.mode(
-                            c.color,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        c.key.tr,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          height: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisExtent: 92,
+                ),
+                itemCount: section.categories.length,
+                itemBuilder: (context, i) {
+                  final c = section.categories[i];
+                  return _CategoryTile(
+                    category: c,
+                    selected:
+                        c.key == selectedKey && section.type == selectedType,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onSelected(c, section.type);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+          const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryTile extends StatelessWidget {
+  final CategoryItemModel category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryTile({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = category;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Column(
+        children: [
+          const SizedBox(height: 6),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 48,
+            height: 48,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: c.color.withValues(alpha: selected ? 0.25 : 0.1),
+              shape: BoxShape.circle,
+              border: selected ? Border.all(color: c.color, width: 2) : null,
+            ),
+            child: SvgPicture.asset(
+              "assets/functional_icons/${c.icon}.svg",
+              colorFilter: ColorFilter.mode(c.color, BlendMode.srcIn),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            c.key.tr,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              height: 1.2,
             ),
           ),
         ],

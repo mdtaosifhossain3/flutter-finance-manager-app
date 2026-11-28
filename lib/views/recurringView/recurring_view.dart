@@ -289,7 +289,10 @@ class _RecurringFormViewState extends State<RecurringFormView> {
             onSelectionChanged: (s) => _setIncome(s.first),
           ),
           const SizedBox(height: 16),
-          TextField(controller: _title, decoration: _decoration('title_label'.tr)),
+          TextField(
+            controller: _title,
+            decoration: _decoration('title_label'.tr),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _amount,
@@ -359,7 +362,9 @@ class _RecurringFormViewState extends State<RecurringFormView> {
                     for (var d = 1; d <= 31; d++)
                       DropdownMenuItem(
                         value: d,
-                        child: Text(HelperFunctions.convertToBanglaDigits('$d')),
+                        child: Text(
+                          HelperFunctions.convertToBanglaDigits('$d'),
+                        ),
                       ),
                   ],
             onChanged: (v) => setState(() => _day = v ?? _day),

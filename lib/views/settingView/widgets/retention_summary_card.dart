@@ -81,12 +81,10 @@ class _RetentionSummaryCardState extends State<RetentionSummaryCard> {
           ('💵', 'lose_tracked'.trParams({'amount': '৳${n(s.tracked)}'})),
           if (s.bestStreak > 1)
             ('🔥', 'lose_streak'.trParams({'count': n(s.bestStreak)})),
-          if (s.goals > 0)
-            ('🎯', 'lose_goals'.trParams({'count': n(s.goals)})),
+          if (s.goals > 0) ('🎯', 'lose_goals'.trParams({'count': n(s.goals)})),
           if (s.people > 0)
             ('🤝', 'lose_people'.trParams({'count': n(s.people)})),
-          if (s.notes > 0)
-            ('📝', 'lose_notes'.trParams({'count': n(s.notes)})),
+          if (s.notes > 0) ('📝', 'lose_notes'.trParams({'count': n(s.notes)})),
         ];
 
         return Container(

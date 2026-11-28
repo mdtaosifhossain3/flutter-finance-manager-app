@@ -250,12 +250,18 @@ class AiProvider with ChangeNotifier {
     }
   }
 
-  void updateCategory(int index, CategoryItemModel newCategory) {
+  /// Sets the category; [type] is the section it was picked from, so picking
+  /// an income category turns an expense into income and back.
+  void updateCategory(
+    int index,
+    CategoryItemModel newCategory, {
+    TransactionType? type,
+  }) {
     if (index >= 0 && index < _parsedDataEx.length) {
       final tx = _parsedDataEx[index];
       _parsedDataEx[index] = TransactionModel(
         id: tx.id,
-        type: tx.type,
+        type: type ?? tx.type,
         date: tx.date,
         title: tx.title,
         amount: tx.amount,

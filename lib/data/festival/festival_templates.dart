@@ -36,7 +36,11 @@ final festivalTemplates = <FestivalTemplate>[
     key: 'fest_eid_ul_fitr',
     emoji: '🌙',
     dateIsEstimate: true,
-    dates: [DateTime(2027, 3, 10), DateTime(2028, 2, 27), DateTime(2029, 2, 15)],
+    dates: [
+      DateTime(2027, 3, 10),
+      DateTime(2028, 2, 27),
+      DateTime(2029, 2, 15),
+    ],
     items: const [
       FestivalItem('fest_item_clothes', 8000),
       FestivalItem('fest_item_salami', 3000),
@@ -82,7 +86,11 @@ final festivalTemplates = <FestivalTemplate>[
   FestivalTemplate(
     key: 'fest_pohela_boishakh',
     emoji: '🎉',
-    dates: [DateTime(2027, 4, 14), DateTime(2028, 4, 14), DateTime(2029, 4, 14)],
+    dates: [
+      DateTime(2027, 4, 14),
+      DateTime(2028, 4, 14),
+      DateTime(2029, 4, 14),
+    ],
     items: const [
       FestivalItem('fest_item_clothes', 3000),
       FestivalItem('fest_item_food_guests', 1500),

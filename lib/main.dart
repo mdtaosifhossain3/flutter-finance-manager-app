@@ -21,7 +21,6 @@ import 'package:finance_manager_app/providers/savingsProvider/savings_provider.d
 import 'package:finance_manager_app/providers/speechProvider/speech_provider.dart';
 import 'package:finance_manager_app/providers/theme_provider.dart';
 import 'package:finance_manager_app/providers/givenTakenProvider/given_taken_provider.dart';
-import 'package:finance_manager_app/services/analytics/analytics_service.dart';
 import 'package:finance_manager_app/services/bkash/bkash_deep_link_handler.dart';
 import 'package:finance_manager_app/views/splashView/splash_view.dart';
 

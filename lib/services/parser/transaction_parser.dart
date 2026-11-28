@@ -389,7 +389,9 @@ class TransactionParser {
         continue;
       }
 
-      final clauseVerb = _verbOf(tokens, clause);
+      // A verb covers the whole clause ("cha 20 singara 30 khelam") only
+      // when the clause doesn't mix income and expense words.
+      final clauseVerb = _onlyVerbOf(tokens, clause);
       for (final segment in _segments(tokens, clause, amounts)) {
         final amount =
             tokens[segment.firstWhere((i) => tokens[i].kind == _Kind.amount)]
@@ -419,9 +421,14 @@ class TransactionParser {
   ) {
     if (amounts.length == 1) return [clause];
     final firstAmount = clause.indexOf(amounts.first);
-    final wordsFirst = clause
-        .take(firstAmount)
-        .any((i) => _isContent(tokens[i]));
+    // "income 35k expense 2k": an income/expense word also describes the
+    // amount after it.
+    final wordsFirst = clause.take(firstAmount).any((i) {
+      final t = tokens[i];
+      return _isContent(t) ||
+          t.kind == _Kind.incomeVerb ||
+          t.kind == _Kind.expenseVerb;
+    });
 
     final cuts = <int>[0];
     for (var a = 1; a < amounts.length; a++) {
@@ -443,6 +450,7 @@ class TransactionParser {
       if (_isContent(t)) g.words.add(t.text);
     }
     g.verb = _verbOf(tokens, range);
+    g.hasOwnVerb = g.verb != null;
 
     // Learned words beat the dictionary: the user corrected these before.
     for (final w in g.words) {
@@ -490,6 +498,18 @@ class TransactionParser {
     return null;
   }
 
+  /// The verb kind of [range] if all its verbs agree, else null.
+  _Kind? _onlyVerbOf(List<_Token> tokens, List<int> range) {
+    _Kind? found;
+    for (final i in range) {
+      final k = tokens[i].kind;
+      if (k != _Kind.incomeVerb && k != _Kind.expenseVerb) continue;
+      if (found != null && found != k) return null;
+      found = k;
+    }
+    return found;
+  }
+
   _Kind? _verbOf(List<_Token> tokens, List<int> range) {
     for (final i in range) {
       final k = tokens[i].kind;
@@ -501,6 +521,7 @@ class TransactionParser {
   ParsedTransaction _finish(_Guess g, int amount, DateTime date) {
     var category =
         g.learnedKey ?? g.group?.category ?? g.inheritedCategory ?? '';
+    final original = category;
     final categoryIsIncome = incomeCategories.contains(category);
 
     // An explicit verb wins; otherwise the category decides.
@@ -517,7 +538,12 @@ class TransactionParser {
       category = expenseEquivalent[category] ?? 'miscellaneous_expense';
     }
 
-    final title = g.group?.title ?? g.inheritedTitle ?? _titleFrom(g.words);
+    final flipped = original.isNotEmpty && category != original;
+    final title =
+        (flipped ? flippedTitles[original] : null) ??
+        g.group?.title ??
+        g.inheritedTitle ??
+        _titleFrom(g.words);
 
     return ParsedTransaction(
       title: title.isNotEmpty ? title : (isIncome ? 'Income' : 'Expense'),
@@ -636,8 +662,13 @@ class _Guess {
   String? inheritedCategory;
   String? inheritedTitle;
 
+  /// True when the item itself said income or expense ("... khoroch 500").
+  bool hasOwnVerb = false;
+
   bool get hasCategory => group != null || learnedKey != null;
-  bool get isBare => words.isEmpty && !hasCategory;
+
+  /// "lunch 200, 150": nothing but a number, so it repeats the item before.
+  bool get isBare => words.isEmpty && !hasCategory && !hasOwnVerb;
 
   /// Fills in what this item didn't say from an earlier item or header.
   /// A bare number copies everything; a described item only borrows the

@@ -11,11 +11,13 @@ import 'package:finance_manager_app/models/categoryModel/category_item_model.dar
 import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
 import 'package:finance_manager_app/models/receiptModel/receipt_model.dart';
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
+import 'package:finance_manager_app/providers/homeProvider/home_provider.dart';
 import 'package:finance_manager_app/providers/reportProvider/report_provider.dart';
 import 'package:finance_manager_app/services/receipt/receipt_ocr_service.dart';
 import 'package:finance_manager_app/services/receipt/receipt_parser.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:finance_manager_app/views/receiptView/receipt_image_view.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -61,6 +63,9 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
   ParsedReceipt? _result;
   bool _reading = false;
   bool _saving = false;
+
+  /// The user picked the date themselves (it wasn't on the receipt).
+  bool _dateEdited = false;
 
   DateTime _date = DateTime.now();
   String _categoryKey = 'miscellaneous_expense';
@@ -173,6 +178,7 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
   /// Fills the form with what was read. The user can change everything.
   void _apply(ParsedReceipt r) {
     _result = r;
+    _dateEdited = false;
     _title.text = r.merchant ?? '';
     _amount.text = r.total?.toString() ?? '';
     final d = r.date;
@@ -197,15 +203,16 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
       lastDate: DateTime.now(),
     );
     if (picked == null) return;
-    setState(
-      () => _date = DateTime(
+    setState(() {
+      _date = DateTime(
         picked.year,
         picked.month,
         picked.day,
         _date.hour,
         _date.minute,
-      ),
-    );
+      );
+      _dateEdited = true;
+    });
     _checkDuplicate();
   }
 
@@ -222,19 +229,21 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
     final dup = _duplicate;
     if (dup != null) {
       final ok = await Get.dialog<bool>(
-        AlertDialog(
-          title: Text('receipt_duplicate_title'.tr),
-          content: Text(_duplicateText(dup)),
-          actions: [
-            TextButton(
-              onPressed: () => Get.back(result: false),
-              child: Text('receipt_cancel'.tr),
-            ),
-            TextButton(
-              onPressed: () => Get.back(result: true),
-              child: Text('receipt_save_anyway'.tr),
-            ),
-          ],
+        Builder(
+          builder: (dialogContext) => AlertDialog(
+            title: Text('receipt_duplicate_title'.tr),
+            content: Text(_duplicateText(dup)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text('receipt_cancel'.tr),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text('receipt_save_anyway'.tr),
+              ),
+            ],
+          ),
         ),
       );
       if (ok != true || !mounted) return;
@@ -243,6 +252,7 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
     setState(() => _saving = true);
     final txProvider = context.read<AddExpenseProvider>();
     final reportProvider = context.read<ReportProvider>();
+    final homeProvider = context.read<HomeViewProvider>();
     final txDb = AddTransactionDbHelper.getInstance;
     final receiptDb = ReceiptDbHelper.getInstance;
     final cat = _category;
@@ -284,12 +294,18 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
           createdAt: DateTime.now(),
         ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('Receipt save failed: $e\n$st');
       // Keep the two together: no expense without its receipt.
       if (txId != null) await txDb.deleteItem(txId);
       if (copy != null && await copy.exists()) await copy.delete();
       if (mounted) setState(() => _saving = false);
-      Get.snackbar('error'.tr, 'something_went_wrong'.tr);
+      // Debug builds show the real cause so it can be reported.
+      Get.snackbar(
+        'error'.tr,
+        kDebugMode ? '$e' : 'something_went_wrong'.tr,
+        duration: Duration(seconds: kDebugMode ? 10 : 3),
+      );
       return;
     }
 
@@ -297,7 +313,19 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
     reportProvider.warningshow();
     if (!mounted) return;
     Navigator.of(context).pop();
-    Get.snackbar('receipt_scan'.tr, 'receipt_saved'.tr);
+    // An old receipt is saved on its own date, so it won't be in the home
+    // list for the selected period. Say where it went.
+    final range = homeProvider.getRange(homeProvider.dwm);
+    final shown = !_date.isBefore(range.start) && !_date.isAfter(range.end);
+    Get.snackbar(
+      'receipt_scan'.tr,
+      shown
+          ? 'receipt_saved'.tr
+          : 'receipt_saved_other_date'.trParams({
+              'date': HelperFunctions.getFormattedDate(_date),
+            }),
+      duration: Duration(seconds: shown ? 3 : 6),
+    );
   }
 
   String _duplicateText(DuplicateMatch d) =>
@@ -432,11 +460,14 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
             TextFormField(
               controller: _title,
               textCapitalization: TextCapitalization.words,
-              onChanged: (_) => _checkDuplicate(),
+              onChanged: (_) {
+                setState(() {});
+                _checkDuplicate();
+              },
               decoration: _decoration(
                 'receipt_shop'.tr,
                 Icons.storefront_outlined,
-                missing: result?.merchant == null,
+                missing: result?.merchant == null && _title.text.trim().isEmpty,
               ),
             ),
             const SizedBox(height: 14),
@@ -444,10 +475,11 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
               controller: _amount,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
               decoration: _decoration(
                 'receipt_amount'.tr,
                 Icons.payments_outlined,
-                missing: result?.total == null,
+                missing: result?.total == null && _amount.text.trim().isEmpty,
               ),
               validator: (v) {
                 final n = int.tryParse(v?.trim() ?? '');
@@ -462,7 +494,7 @@ class _ReceiptScanViewState extends State<ReceiptScanView> {
                 decoration: _decoration(
                   'receipt_date'.tr,
                   Icons.calendar_today_outlined,
-                  missing: result?.date == null,
+                  missing: result?.date == null && !_dateEdited,
                 ),
                 child: Text(HelperFunctions.getFormattedDate(_date)),
               ),

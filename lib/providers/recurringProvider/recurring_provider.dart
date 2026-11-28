@@ -34,7 +34,9 @@ class RecurringProvider with ChangeNotifier {
         0,
         (s, i) =>
             s +
-            (i.frequency == RecurringFrequency.weekly ? i.amount * 4 : i.amount),
+            (i.frequency == RecurringFrequency.weekly
+                ? i.amount * 4
+                : i.amount),
       );
 
   Future<void> load() async {
@@ -131,7 +133,9 @@ class RecurringProvider with ChangeNotifier {
     for (final d in dates) {
       await AddTransactionDbHelper.getInstance.insertItem(
         TransactionModel(
-          type: item.isIncome ? TransactionType.income : TransactionType.expense,
+          type: item.isIncome
+              ? TransactionType.income
+              : TransactionType.expense,
           date: DateTime(d.year, d.month, d.day, 9),
           title: item.title,
           amount: item.amount,
@@ -151,7 +155,8 @@ class RecurringProvider with ChangeNotifier {
       (c) => c.key == key,
       orElse: () => list.firstWhere(
         (c) =>
-            c.key == (income ? 'miscellaneous_income' : 'miscellaneous_expense'),
+            c.key ==
+            (income ? 'miscellaneous_income' : 'miscellaneous_expense'),
       ),
     );
   }

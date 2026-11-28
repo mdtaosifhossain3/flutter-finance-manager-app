@@ -1,9 +1,14 @@
 import 'package:finance_manager_app/config/myColors/app_colors.dart';
+import 'package:finance_manager_app/config/routes/routes_name.dart';
 import 'package:finance_manager_app/globalWidgets/custom_appbar.dart';
 
 import 'package:finance_manager_app/providers/languageProvider/language_translator_provider.dart';
 import 'package:finance_manager_app/providers/theme_provider.dart';
+import 'package:finance_manager_app/services/app_data_service.dart';
 import 'package:finance_manager_app/services/csv_export_service.dart';
+import 'package:finance_manager_app/services/pro/pro_service.dart';
+import 'package:finance_manager_app/views/mainView/main_view.dart';
+import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
 import 'package:finance_manager_app/views/settingView/pages/about_page.dart';
 import 'package:finance_manager_app/views/settingView/pages/faq_page.dart';
 import 'package:finance_manager_app/views/settingView/pages/notification_settings_view.dart';
@@ -41,7 +46,37 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: ProService.instance.isProListenable,
+      builder: (context, isPro, _) => _buildPage(context, isPro),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, bool isPro) {
     final settingsSections = [
+      {
+        'title': 'premium'.tr,
+        'items': [
+          {
+            'key': 'app_features'.tr,
+            'icon': Icons.apps_rounded,
+            'color': AppColors.primaryBlue,
+            'action': (BuildContext ctx) {
+              Get.toNamed(RoutesName.featuresView);
+            },
+          },
+          if (!isPro)
+            {
+              'key': 'get_premium'.tr,
+              'icon': Icons.workspace_premium_rounded,
+              'color': Colors.amber.shade800,
+              'action': (BuildContext ctx) {
+                ProGate.showUpgrade();
+              },
+            },
+        ],
+      },
+
       {
         'title': 'appearance'.tr,
         'items': [
@@ -84,7 +119,7 @@ class _SettingsPageState extends State<SettingsPage> {
             'icon': Icons.table_view_outlined,
             'color': Colors.green,
             'action': (BuildContext ctx) {
-              CsvExportService.exportAllTransactions();
+              ProGate.run(CsvExportService.exportAllTransactions);
             },
           },
         ],
@@ -116,31 +151,22 @@ class _SettingsPageState extends State<SettingsPage> {
       {
         'title': 'other'.tr,
         'items': [
-          // {
-          //   'key': 'logout'.tr,
-          //   'icon': Icons.logout,
-          //   'color': AppColors.error,
-          //   'action': (BuildContext ctx) {
-          //     _showLogoutConfirmationDialog(ctx);
-          //   },
-          // },
+          {
+            'key': 'delete_data'.tr,
+            'icon': Icons.delete_outline,
+            'color': Colors.red,
+            'action': (BuildContext ctx) => _confirmDeleteData(ctx, isPro),
+          },
           {
             'key': 'unsubscribe'.tr,
             'icon': Icons.cancel_outlined,
             'color': Colors.red,
+            // Only subscribers have something to unsubscribe from.
+            'enabled': isPro,
             'action': (BuildContext ctx) {
               Get.to(UnsubscirbeView());
-              // _showUnsubscribeConfirmationDialog(ctx);
             },
           },
-          // {
-          //   'key': 'reset_delete_options'.tr,
-          //   'icon': Icons.settings_backup_restore,
-          //   'color': AppColors.error,
-          //   'action': (BuildContext ctx) {
-          //     Get.to(const ResetDeleteView());
-          //   },
-          // },
         ],
       },
     ];
@@ -406,6 +432,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 onTap: (BuildContext ctx) =>
                                     item['action'](ctx),
                                 isLast: isLast,
+                                enabled: item['enabled'] ?? true,
                               );
                             }),
                       ],
@@ -428,9 +455,10 @@ class _SettingsPageState extends State<SettingsPage> {
     required Color color,
     required void Function(BuildContext) onTap,
     required bool isLast,
+    bool enabled = true,
   }) {
-    return InkWell(
-      onTap: () => onTap(context),
+    final row = InkWell(
+      onTap: enabled ? () => onTap(context) : null,
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(isLast ? 0 : 12),
         bottom: Radius.circular(isLast ? 12 : 0),
@@ -478,6 +506,68 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
+    return enabled ? row : Opacity(opacity: 0.4, child: row);
+  }
+
+  void _confirmDeleteData(BuildContext context, bool isPro) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('delete_data_title'.tr),
+        content: Text(
+          isPro
+              ? '${'delete_data_message'.tr}\n\n${'delete_data_pro_note'.tr}'
+              : 'delete_data_message'.tr,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text('cancel'.tr),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _deleteData(context);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text('delete'.tr),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteData(BuildContext context) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final deleting = AppDataService.deleteAll(context);
+    Get.dialog<void>(
+      const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      barrierDismissible: false,
+    );
+    try {
+      await deleting;
+      // Rebuilds every screen from the now empty data; also closes the loader.
+      Get.offAll(() => const MainView());
+      Get.snackbar(
+        'success'.tr,
+        'delete_data_done'.tr,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (_) {
+      navigator.pop();
+      Get.snackbar(
+        'error'.tr,
+        'delete_data_failed'.tr,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void _showThemeOptions(BuildContext context) {

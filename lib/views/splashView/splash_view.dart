@@ -2,7 +2,6 @@ import 'package:finance_manager_app/config/myColors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../config/app_name.dart';
 import 'splash_view_model.dart';
 
 class SplashView extends StatefulWidget {

@@ -25,5 +25,6 @@ final List<CategoryItemModel> incomeCategoryItems = [
   CategoryItemModel('refunds_reimbursements', "refund", Colors.blueGrey),
   CategoryItemModel('gifts', "gift", Colors.pinkAccent),
   CategoryItemModel('grants_subsidies', "grants", Colors.deepPurple),
+  CategoryItemModel('mobile_banking', "phone", Color(0xFFE2136E)),
   CategoryItemModel('miscellaneous_income', "other_income", Colors.grey),
 ];

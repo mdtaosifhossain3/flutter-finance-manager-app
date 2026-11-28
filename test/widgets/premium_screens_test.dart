@@ -4,6 +4,7 @@ import 'package:finance_manager_app/config/db/local/category_db/add_transaction_
 import 'package:finance_manager_app/config/translator/app_translator.dart';
 import 'package:finance_manager_app/data/festival/festival_templates.dart';
 import 'package:finance_manager_app/models/bazarModel/bazar_item_model.dart';
+import 'package:finance_manager_app/models/bazarModel/bazar_quantity.dart';
 import 'package:finance_manager_app/models/recurringModel/recurring_item_model.dart';
 import 'package:finance_manager_app/models/walletModel/wallet_models.dart';
 import 'package:finance_manager_app/providers/bazarProvider/bazar_provider.dart';
@@ -23,6 +24,7 @@ import 'package:finance_manager_app/views/smsImportView/sms_import_view.dart';
 import 'package:finance_manager_app/views/walletView/wallet_view.dart';
 import 'package:finance_manager_app/views/zakatView/zakat_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -210,7 +212,15 @@ InsightsData _sampleInsights() {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    // Contacts not allowed: the SMS screen shows numbers.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('flutter.baseflow.com/permissions/methods'),
+          (call) async => 0,
+        );
+  });
 
   for (final locale in _locales) {
     group('${locale.languageCode}:', () {
@@ -255,9 +265,18 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byType(ListTile).first);
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsOneWidget);
-        await tester.tap(find.byType(TextButton).first);
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(find.byType(SegmentedButton<BazarUnit>), findsOneWidget);
+        // Switch to gm and pick a quick amount.
+        await tester.tap(find.text('bazar_unit_gm'.tr));
         await tester.pumpAndSettle();
+        await tester.tap(find.byType(ChoiceChip).first);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byType(OutlinedButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(OutlinedButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsNothing);
       });
 
       testWidgets('Wallets, add wallet sheet and transfer sheet', (
@@ -270,10 +289,14 @@ void main() {
         // Balance dialog
         await tester.drag(find.byType(ListView), const Offset(0, 3000));
         await tester.pump();
-        await tester.tap(find.byType(ListTile).first);
+        await tester.tap(find.byType(InkWell).first);
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(TextButton).at(1));
+        expect(find.byType(Dialog), findsOneWidget);
+        await tester.ensureVisible(find.byType(OutlinedButton));
         await tester.pumpAndSettle();
+        await tester.tap(find.byType(OutlinedButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsNothing);
 
         // Transfer sheet, then swap the wallets
         await tester.tap(find.byType(FloatingActionButton));

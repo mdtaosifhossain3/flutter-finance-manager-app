@@ -2,15 +2,17 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:finance_manager_app/services/analytics/analytics_service.dart';
-import 'package:finance_manager_app/views/mainView/main_view.dart';
+import 'package:finance_manager_app/services/pro/pro_service.dart';
+import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 /// Handles the deep link redirect from BDApps bKash subscription flow.
 ///
 /// After the user completes/cancels bKash subscription in the browser,
 /// BDApps redirects to [finzycash://bkash/callback?StatusCode=Sxxxx].
-/// This service intercepts that URI and acts accordingly.
+///
+/// Any app can open this link, so its StatusCode never unlocks Premium by
+/// itself: Premium only turns on after BDApps confirms the saved number.
 class BkashDeepLinkHandler {
   static final BkashDeepLinkHandler _instance =
       BkashDeepLinkHandler._internal();
@@ -57,92 +59,16 @@ class BkashDeepLinkHandler {
     }
 
     debugPrint('=== bKash Deep Link Received ===');
-    debugPrint('URI: $uri');
-
-    final statusCode = uri.queryParameters['StatusCode'] ?? '';
-    debugPrint('StatusCode: $statusCode');
-
-    if (statusCode == 'S1000') {
-      _onSuccess();
-    } else {
-      _onFailure(statusCode);
-    }
+    _onCallback(uri.queryParameters['StatusCode'] ?? '');
   }
 
-  Future<void> _onSuccess() async {
-    await AnalyticsService.instance.logLogin(method: 'bKash');
-
-    // Navigate to main app
-    Get.offAll(() => const MainView());
-
-    // Show success snackbar after navigation
-    final navCtx = Get.context;
-    if (navCtx != null && navCtx.mounted) {
-      ScaffoldMessenger.of(navCtx).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: const [
-              Icon(Icons.check_circle_rounded, color: Colors.white),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'bKash subscription activated!',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: const Color(0xFF2E7D32),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          duration: const Duration(seconds: 4),
-        ),
-      );
-    }
-  }
-
-  void _onFailure(String statusCode) {
-    debugPrint('bKash subscription failed. StatusCode: $statusCode');
-
-    final ctx = Get.context;
-    if (ctx != null && ctx.mounted) {
-      ScaffoldMessenger.of(ctx).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.white),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  _errorMessage(statusCode),
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: const Color(0xFFC62828),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          duration: const Duration(seconds: 5),
-        ),
-      );
-    }
-  }
-
-  String _errorMessage(String code) {
-    switch (code) {
-      case 'E1006':
-        return 'bKash subscription cancelled.';
-      case 'E1004':
-        return 'Request timed out. Please try again.';
-      case 'E1003':
-        return 'Already subscribed via bKash.';
-      default:
-        return 'bKash subscription failed (Code: $code). Please try again.';
+  Future<void> _onCallback(String statusCode) async {
+    final result = await ProPurchaseReturn.confirm(
+      ignoreWindow: true,
+      reportedSuccess: statusCode == 'S1000',
+    );
+    if (result == PurchaseCheck.activated) {
+      await AnalyticsService.instance.logLogin(method: 'bKash');
     }
   }
 }

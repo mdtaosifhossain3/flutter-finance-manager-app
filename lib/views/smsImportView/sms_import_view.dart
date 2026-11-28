@@ -9,6 +9,8 @@ import 'package:finance_manager_app/models/categoryModel/transaction_model.dart'
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
 import 'package:finance_manager_app/providers/walletProvider/wallet_provider.dart';
 import 'package:finance_manager_app/services/autoSync/auto_sync_service.dart';
+import 'package:finance_manager_app/services/autoSync/contact_names.dart';
+import 'package:finance_manager_app/services/autoSync/sms_title.dart';
 import 'package:finance_manager_app/services/parser/sms_parser.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +55,10 @@ class _SmsImportViewState extends State<SmsImportView> {
   List<_Row>? _rows;
   bool _saving = false;
 
+  /// Phone-book names of the numbers in the messages.
+  Map<String, String> _names = {};
+  bool _contactsAllowed = true;
+
   @override
   void initState() {
     super.initState();
@@ -78,8 +84,12 @@ class _SmsImportViewState extends State<SmsImportView> {
     FocusScope.of(context).unfocus();
     final parsed = SmsParser.parseAll(_text.text);
     final known = await _knownTrxIds();
+    final allowed = await ContactNames.granted();
+    final names = await ContactNames.namesFor(parsed.map((p) => p.party));
     if (!mounted) return;
     setState(() {
+      _contactsAllowed = allowed;
+      _names = names;
       _rows = [
         for (final p in parsed)
           _Row(p, duplicate: p.trxId != null && known.contains(p.trxId)),
@@ -119,8 +129,22 @@ class _SmsImportViewState extends State<SmsImportView> {
     );
   }
 
-  String _title(ParsedSms p) =>
-      p.party == null ? p.titleKey.tr : '${p.titleKey.tr} ${p.party}';
+  String _title(ParsedSms p) => smsTitle(
+    wallet: p.wallet,
+    titleKey: p.titleKey,
+    amount: p.amount,
+    party: p.party,
+    name: _names[p.party],
+  );
+
+  Future<void> _allowContacts() async {
+    if (await ContactNames.request()) await _read();
+  }
+
+  /// Offered when a message has a phone number that could get a name.
+  bool get _offerContacts =>
+      !_contactsAllowed &&
+      (_rows?.any((r) => r.sms.party?.startsWith('01') ?? false) ?? false);
 
   Future<void> _save() async {
     final rows = _rows?.where((r) => r.selected).toList() ?? [];
@@ -278,6 +302,19 @@ class _SmsImportViewState extends State<SmsImportView> {
               'sms_nothing_found'.tr,
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          if (_offerContacts)
+            Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: const Icon(Icons.contacts_outlined),
+                title: Text('sms_contacts_title'.tr),
+                subtitle: Text('sms_contacts_help'.tr),
+                trailing: TextButton(
+                  onPressed: _allowContacts,
+                  child: Text('auto_sync_allow'.tr),
+                ),
+              ),
             ),
           if (rows != null)
             for (final r in rows) _rowCard(r),

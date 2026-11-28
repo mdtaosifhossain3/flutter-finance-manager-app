@@ -1,6 +1,7 @@
 import 'package:finance_manager_app/config/myColors/app_colors.dart';
 import 'package:finance_manager_app/globalWidgets/custom_appbar.dart';
 import 'package:finance_manager_app/services/autoSync/auto_sync_service.dart';
+import 'package:finance_manager_app/services/autoSync/contact_names.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:finance_manager_app/views/autoSyncView/auto_sync_popup.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class _AutoSyncViewState extends State<AutoSyncView>
     with WidgetsBindingObserver {
   AutoSyncStatus _status = AutoSyncStatus.off;
   List<AutoSyncItem> _pending = [];
+  bool _contacts = false;
   bool _loading = true;
 
   @override
@@ -46,9 +48,11 @@ class _AutoSyncViewState extends State<AutoSyncView>
   Future<void> _refresh() async {
     final status = await AutoSyncService.status();
     final pending = await AutoSyncService.pending();
+    final contacts = await ContactNames.granted();
     if (!mounted) return;
     setState(() {
       _status = status;
+      _contacts = contacts;
       _pending = pending;
       _loading = false;
     });
@@ -62,27 +66,31 @@ class _AutoSyncViewState extends State<AutoSyncView>
     }
     // Prominent disclosure before touching any permission.
     final agreed = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text('auto_sync_disclosure_title'.tr),
-        content: SingleChildScrollView(
-          child: Text('auto_sync_disclosure_body'.tr),
+      Builder(
+        builder: (dialogContext) => AlertDialog(
+          title: Text('auto_sync_disclosure_title'.tr),
+          content: SingleChildScrollView(
+            child: Text('auto_sync_disclosure_body'.tr),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text('auto_sync_no_thanks'.tr),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text('auto_sync_agree'.tr),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: Text('auto_sync_no_thanks'.tr),
-          ),
-          ElevatedButton(
-            onPressed: () => Get.back(result: true),
-            child: Text('auto_sync_agree'.tr),
-          ),
-        ],
       ),
     );
     if (agreed != true) return;
 
     await AutoSyncService.setLanguage(Get.locale?.languageCode);
     await AutoSyncService.setEnabled(true);
+    // Show it as on right away, while Android's permission screens open.
+    await _refresh();
     await _askNotifications();
     final status = await AutoSyncService.status();
     if (!status.access) await _openAccess();
@@ -166,6 +174,18 @@ class _AutoSyncViewState extends State<AutoSyncView>
                       ok: _status.notifications,
                       onFix: () async {
                         await _askNotifications();
+                        await _refresh();
+                      },
+                    ),
+                    _statusTile(
+                      icon: Icons.contacts_outlined,
+                      title: 'sms_contacts_title'.tr,
+                      subtitle: _contacts
+                          ? 'sms_contacts_ok'.tr
+                          : 'sms_contacts_help'.tr,
+                      ok: _contacts,
+                      onFix: () async {
+                        await ContactNames.request();
                         await _refresh();
                       },
                     ),

@@ -158,10 +158,41 @@ void main() {
     });
     test('income verb turns expense category into income', () {
       expectParse('tuition theke 3000 pelam', [
-        ('Tuition Fee', inc, 3000, 'side_income', today, 'cash'),
+        ('Tuition', inc, 3000, 'side_income', today, 'cash'),
       ]);
       expectParse('abbu 1000 dilo', [
         ('Abbu', inc, 1000, 'miscellaneous_income', today, 'cash'),
+      ]);
+    });
+    test('income and expense words in one note', () {
+      expectParse('income 35k expense 2k', [
+        ('Income', inc, 35000, 'miscellaneous_income', today, 'cash'),
+        ('Expense', exp, 2000, 'miscellaneous_expense', today, 'cash'),
+      ]);
+      expectParse('ইনকাম ৩৫০০০ খরচ ৫০০', [
+        ('Income', inc, 35000, 'miscellaneous_income', today, 'cash'),
+        ('Expense', exp, 500, 'miscellaneous_expense', today, 'cash'),
+      ]);
+      expectParse('আয় ৫০০০ ব্যয় ৩০০', [
+        ('Income', inc, 5000, 'miscellaneous_income', today, 'cash'),
+        ('Expense', exp, 300, 'miscellaneous_expense', today, 'cash'),
+      ]);
+    });
+    test('income words', () {
+      for (final s in ['ইনকাম ৩৫k', 'incom 35k', 'উপার্জন ৩৫ হাজার', 'kamai 35000']) {
+        expectParse(s, [
+          ('Income', inc, 35000, 'miscellaneous_income', today, 'cash'),
+        ]);
+      }
+    });
+    test('rent received is not transport', () {
+      expectParse('ভাড়া পেলাম ১০০০০', [
+        ('Rent Received', inc, 10000, 'rental_income', today, 'cash'),
+      ]);
+    });
+    test('mobile recharge beats mobile', () {
+      expectParse('মোবাইল রিচার্জ ১০০', [
+        ('Mobile Recharge', exp, 100, 'bills_utilities', today, 'cash'),
       ]);
     });
     test('income verb favours income category', () {
@@ -262,6 +293,11 @@ void main() {
       'miscellaneous_expense',
     };
     expect(used.difference(appKeys), isEmpty);
-    expect(incomeCategories, incomeCategoryItems.map((c) => c.key).toSet());
+    // Categories in both lists (mobile_banking) don't make a line income.
+    final incomeOnly = incomeCategoryItems
+        .map((c) => c.key)
+        .toSet()
+        .difference(categoryItems.map((c) => c.key).toSet());
+    expect(incomeCategories, incomeOnly);
   });
 }

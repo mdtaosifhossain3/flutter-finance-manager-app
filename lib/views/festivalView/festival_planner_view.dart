@@ -78,7 +78,7 @@ class _FestivalPlanEditViewState extends State<FestivalPlanEditView> {
   late final List<TextEditingController> _amounts = [
     for (final i in widget.template.items)
       TextEditingController(text: '${i.amount}')
-      ..addListener(() => setState(() {})),
+        ..addListener(() => setState(() {})),
   ];
   late DateTime _date =
       widget.template.nextDate(DateTime.now()) ??
@@ -121,7 +121,8 @@ class _FestivalPlanEditViewState extends State<FestivalPlanEditView> {
     setState(() => _saving = true);
     try {
       await context.read<SavingsProvider>().createGoal(
-        name: '${widget.template.emoji} ${widget.template.key.tr} ${_date.year}',
+        name:
+            '${widget.template.emoji} ${widget.template.key.tr} ${_date.year}',
         targetAmount: _total.toDouble(),
         startDate: DateTime.now().toString().split(' ')[0],
       );
@@ -175,7 +176,10 @@ class _FestivalPlanEditViewState extends State<FestivalPlanEditView> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('festival_items'.tr, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'festival_items'.tr,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           for (var i = 0; i < t.items.length; i++)
             Padding(
@@ -206,7 +210,9 @@ class _FestivalPlanEditViewState extends State<FestivalPlanEditView> {
                 _row('festival_total'.tr, _taka(_total), bold: true),
                 _row(
                   'fest_days_left'.trParams({
-                    'count': HelperFunctions.convertToBanglaDigits('$_daysLeft'),
+                    'count': HelperFunctions.convertToBanglaDigits(
+                      '$_daysLeft',
+                    ),
                   }),
                   '',
                 ),

@@ -39,11 +39,20 @@ class WalletDbHelper {
 
     return openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        // Wallets saved before v2 have no start; WalletProvider fills it in.
+        if (oldVersion < 2) {
+          await db.execute(
+            'ALTER TABLE wallet_opening_$uid ADD COLUMN start_date TEXT',
+          );
+        }
+      },
       onCreate: (db, version) async {
         await db.execute('''CREATE TABLE IF NOT EXISTS wallet_opening_$uid (
           method TEXT PRIMARY KEY,
-          opening INTEGER NOT NULL DEFAULT 0)''');
+          opening INTEGER NOT NULL DEFAULT 0,
+          start_date TEXT)''');
         await db.execute('''CREATE TABLE IF NOT EXISTS wallet_transfer_$uid (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           from_method TEXT NOT NULL,
@@ -64,17 +73,25 @@ class WalletDbHelper {
     }
   }
 
-  Future<Map<String, int>> getOpenings() async {
+  Future<Map<String, WalletStart>> getOpenings() async {
     final db = await getDB();
     final rows = await db.query(openingTable);
-    return {for (final r in rows) r['method'] as String: r['opening'] as int};
+    return {
+      for (final r in rows)
+        r['method'] as String: WalletStart(
+          r['opening'] as int,
+          DateTime.tryParse((r['start_date'] as String?) ?? ''),
+        ),
+    };
   }
 
-  Future<void> setOpening(String method, int opening) async {
+  /// The wallet had [opening] on [since]; entries before it don't count.
+  Future<void> setOpening(String method, int opening, DateTime since) async {
     final db = await getDB();
     await db.insert(openingTable, {
       'method': method,
       'opening': opening,
+      'start_date': since.toIso8601String(),
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 

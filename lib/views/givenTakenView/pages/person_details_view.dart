@@ -437,10 +437,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Text(
-                  message,
-                  style: Theme.of(ctx).textTheme.bodyMedium,
-                ),
+                child: Text(message, style: Theme.of(ctx).textTheme.bodyMedium),
               ),
               if (phone.isNotEmpty) ...[
                 ListTile(

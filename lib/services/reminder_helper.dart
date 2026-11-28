@@ -4,7 +4,9 @@ import 'package:finance_manager_app/config/db/local/notification_db/notification
 import 'package:finance_manager_app/data/tipsData/tips_data.dart';
 import 'package:finance_manager_app/models/notificationModel/notification_model.dart';
 import 'package:finance_manager_app/models/recurringModel/recurring_item_model.dart';
+import 'package:finance_manager_app/services/pro/pro_service.dart';
 import 'package:finance_manager_app/views/insightsView/insights_view.dart';
+import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
 import 'package:finance_manager_app/views/recurringView/recurring_view.dart';
 import 'package:finance_manager_app/views/reminderView/reminder_view.dart';
 import 'package:flutter/foundation.dart';
@@ -210,11 +212,11 @@ class ReminderHelper {
     if (payload == null) return;
 
     if (payload == _reminderPayload) {
-      Get.to(() => ReminderView());
+      ProGate.run(() => Get.to(() => ReminderView()));
     } else if (payload == _weeklySummaryPayload) {
-      Get.to(() => const InsightsView());
+      ProGate.run(() => Get.to(() => const InsightsView()));
     } else if (payload == _recurringPayload) {
-      Get.to(() => const RecurringView());
+      ProGate.run(() => Get.to(() => const RecurringView()));
     } else if (payload.startsWith(_dailyTipPayload)) {
       // payload is "daily_tip:<tipKey>"
       final tipKey = payload.contains(':')
@@ -266,6 +268,7 @@ class ReminderHelper {
     DateTime time, {
     bool isRepeating = false,
   }) async {
+    if (!ProService.instance.isPro) return;
     if (time.isBefore(DateTime.now()) && !isRepeating) {
       return;
     }
@@ -380,6 +383,7 @@ class ReminderHelper {
 
   static Future<void> scheduleWeeklySummary() async {
     try {
+      if (!ProService.instance.isPro) return;
       if (!await _isEnabled('weeklySummary')) return;
 
       var next = _nextInstanceOf(10, 0);
@@ -423,6 +427,7 @@ class ReminderHelper {
     if (item.id == null) return;
     try {
       await cancelRecurringDue(item.id!);
+      if (!ProService.instance.isPro) return;
       if (!await _isEnabled('recurringBills')) return;
 
       final d = item.nextDate;
@@ -502,6 +507,25 @@ class ReminderHelper {
     await cancelAllBudgetNotifications();
   }
 
+  /// Cancels the notifications that belong to Premium features. The daily
+  /// tip and transaction review are free and keep running.
+  static Future<void> cancelProNotifications() async {
+    await initializeReminderNoti();
+    const proPayloads = {
+      _reminderPayload,
+      _weeklySummaryPayload,
+      _recurringPayload,
+      _budgetPayload,
+    };
+    final pending = await _notificationsPlugin.pendingNotificationRequests();
+    for (final p in pending) {
+      if (proPayloads.contains(p.payload)) {
+        await _notificationsPlugin.cancel(p.id);
+      }
+    }
+    await cancelAllBudgetNotifications();
+  }
+
   // ----------------------------
   //  BUDGET NOTIFICATIONS
   // ----------------------------
@@ -521,6 +545,7 @@ class ReminderHelper {
   }) async {
     try {
       await cancelBudgetNotification(budgetId);
+      if (!ProService.instance.isPro) return;
       if (!await _isEnabled('budgetNotification')) return;
       if (dailyLimit <= 0) return;
 
@@ -584,6 +609,7 @@ class ReminderHelper {
     required String body,
   }) async {
     try {
+      if (!ProService.instance.isPro) return;
       if (await _isEnabled('budgetNotification')) {
         await _notificationsPlugin.show(
           _budgetAlertBase + budgetId,

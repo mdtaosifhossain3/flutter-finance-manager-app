@@ -1,8 +1,7 @@
 class RoutesName {
   static const splashView = "/splash_view";
   static const welcomeView = "/welcome_view";
-  static const loginView = "/login_view";
-  static const registerView = "/register_view";
+  static const featuresView = "/features_view";
   static const otepVerifyView = "/otep_verify_view";
 
   static const mainView = "/main_view";

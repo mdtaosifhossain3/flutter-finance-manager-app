@@ -43,6 +43,8 @@ const Set<String> incomeCategories = {
 /// ("tuition pelam", "bari vara pelam"), or the other way round.
 const Map<String, String> incomeEquivalent = {
   'housing': 'rental_income',
+  // "ভাড়া পেলাম": fare words mean rent when money comes in.
+  'transportation': 'rental_income',
   'education': 'side_income',
   'investment': 'investment_returns',
   'shopping': 'sales_revenue',
@@ -50,6 +52,18 @@ const Map<String, String> incomeEquivalent = {
 const Map<String, String> expenseEquivalent = {
   'gifts': 'personal',
   'salary': 'miscellaneous_expense',
+};
+
+/// Title to use when the category flips side, keyed by the original
+/// category: "ভাড়া পেলাম" is rent received, not "Transport".
+const Map<String, String> flippedTitles = {
+  'housing': 'Rent Received',
+  'transportation': 'Rent Received',
+  'education': 'Tuition',
+  'investment': 'Investment Return',
+  'shopping': 'Sales',
+  'gifts': 'Gift',
+  'salary': 'Salary',
 };
 
 const List<KeywordGroup> categoryKeywords = [
@@ -79,6 +93,8 @@ const List<KeywordGroup> categoryKeywords = [
   ]),
   KeywordGroup('food_dining', 'Tea & Coffee', [
     'cha',
+    'chaa',
+    'chai',
     'চা',
     'tea',
     'coffee',
@@ -374,6 +390,9 @@ const List<KeywordGroup> categoryKeywords = [
     'flexiload',
     'flexi',
     'mobile recharge',
+    'phone recharge',
+    'মোবাইল রিচার্জ',
+    'ফোন রিচার্জ',
     'mb',
     'gb',
     'data pack',
@@ -939,7 +958,20 @@ const Set<String> incomeVerbs = {
   'earned',
   'earn',
   'income',
+  'incom',
+  'inkam',
+  'ইনকাম',
+  'earning',
+  'earnings',
   'আয়',
+  'উপার্জন',
+  'rojgar',
+  'rozgar',
+  'রোজগার',
+  'kamai',
+  'kamailam',
+  'কামাই',
+  'কামালাম',
   'dilo',
   'dise',
   'dilen',
@@ -974,7 +1006,12 @@ const Set<String> expenseVerbs = {
   'spend',
   'khoroch',
   'khorch',
+  'khoros',
   'খরচ',
+  'খরচা',
+  'expense',
+  'expenses',
+  'ব্যয়',
   'kinlam',
   'কিনলাম',
   'bought',

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../config/enums/enums.dart';
 
 class CategoryProvider extends ChangeNotifier {
-
   TransactionType selectedType = TransactionType.expense;
   bool isSearchBarShowed = true;
   String _searchQuery = '';

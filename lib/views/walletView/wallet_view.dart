@@ -8,11 +8,15 @@ import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+final _grouped = NumberFormat.decimalPattern('en_IN');
+
+/// "৳12,50,000", "-৳500".
 String walletTaka(int v) {
   final sign = v < 0 ? '-' : '';
-  return '$sign৳${HelperFunctions.convertToBanglaDigits('${v.abs()}')}';
+  return '$sign৳${HelperFunctions.convertToBanglaDigits(_grouped.format(v.abs()))}';
 }
 
 class WalletView extends StatefulWidget {
@@ -126,40 +130,43 @@ class _WalletViewState extends State<WalletView> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
-                _totalCard(provider.total),
-                const SizedBox(height: 8),
-                Text(
-                  'wallet_tap_hint'.tr,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (final w in provider.wallets)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      onTap: () => _editBalance(w),
-                      leading: CircleAvatar(
-                        backgroundColor: w.info.color.withValues(alpha: 0.15),
-                        child: Icon(w.info.icon, color: w.info.color),
-                      ),
-                      title: Text(w.info.method.tr),
-                      subtitle: Text(
-                        '${'income'.tr} ${walletTaka(w.income + w.transferIn)}'
-                        '  •  ${'expense'.tr} ${walletTaka(w.expense + w.transferOut)}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      trailing: Text(
-                        walletTaka(w.balance),
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: w.balance < 0 ? AppColors.error : null,
-                            ),
+                _totalCard(provider),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Text(
+                      'wallets'.tr,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'wallet_tap_hint'.tr,
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.wallets.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 150,
                   ),
+                  itemBuilder: (_, i) => _walletCard(provider.wallets[i]),
+                ),
                 if (provider.transfers.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
@@ -178,29 +185,199 @@ class _WalletViewState extends State<WalletView> {
     );
   }
 
-  Widget _totalCard(int total) {
+  Widget _totalCard(WalletProvider provider) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [AppColors.primaryBlue, AppColors.primaryPurple],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryBlue.withValues(alpha: 0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('total_balance'.tr, style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(
+                Icons.account_balance_wallet_rounded,
+                color: Colors.white70,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'total_balance'.tr,
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              walletTaka(provider.total),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
-            walletTaka(total),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
+            'wallet_this_month'.tr,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: _flowPill(
+                  Icons.south_west_rounded,
+                  'wallet_in'.tr,
+                  provider.monthIn,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _flowPill(
+                  Icons.north_east_rounded,
+                  'wallet_out'.tr,
+                  provider.monthOut,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _flowPill(IconData icon, String label, int amount) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    walletTaka(amount),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _walletCard(WalletBalance w) {
+    final textTheme = Theme.of(context).textTheme;
+    final color = w.info.color;
+    return Material(
+      color: color.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _editBalance(w),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(w.info.icon, color: color, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      w.info.method.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  walletTaka(w.balance),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: w.balance < 0 ? AppColors.error : null,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '↓ ${walletTaka(w.monthIn)}',
+                        style: const TextStyle(color: AppColors.success),
+                      ),
+                      const TextSpan(text: '   '),
+                      TextSpan(
+                        text: '↑ ${walletTaka(w.monthOut)}',
+                        style: const TextStyle(color: AppColors.error),
+                      ),
+                    ],
+                  ),
+                  style: textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -261,48 +438,122 @@ class _BalanceDialogState extends State<_BalanceDialog> {
     super.dispose();
   }
 
+  void _save() {
+    final v = int.tryParse(_controller.text.trim());
+    if (v != null) Navigator.pop(context, _BalanceAction(balance: v));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.wallet.info.method.tr),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('set_current_balance_desc'.tr),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(signed: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))],
-            decoration: InputDecoration(
-              labelText: 'current_balance'.tr,
-              prefixText: '৳ ',
+    final w = widget.wallet;
+    final textTheme = Theme.of(context).textTheme;
+    final since = w.since;
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: w.info.color.withValues(alpha: 0.15),
+                  child: Icon(w.info.icon, color: w.info.color),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    w.info.method.tr,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              'set_current_balance_desc'.tr,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (since != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'wallet_since'.trParams({
+                  'date': HelperFunctions.getFormattedDate(since),
+                }),
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'-?\d*')),
+              ],
+              onSubmitted: (_) => _save(),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: InputDecoration(
+                labelText: 'current_balance'.tr,
+                prefixText: '৳ ',
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('cancel'.tr),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _save,
+                    child: Text('save'.tr),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton.icon(
+                onPressed: () =>
+                    Navigator.pop(context, const _BalanceAction(remove: true)),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.error,
+                  size: 18,
+                ),
+                label: Text(
+                  'remove_wallet'.tr,
+                  style: const TextStyle(color: AppColors.error),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () =>
-              Navigator.pop(context, const _BalanceAction(remove: true)),
-          child: Text(
-            'remove_wallet'.tr,
-            style: const TextStyle(color: AppColors.error),
-          ),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('cancel'.tr),
-        ),
-        TextButton(
-          onPressed: () {
-            final v = int.tryParse(_controller.text.trim());
-            if (v != null) Navigator.pop(context, _BalanceAction(balance: v));
-          },
-          child: Text('save'.tr),
-        ),
-      ],
     );
   }
 }
@@ -342,8 +593,7 @@ class _TransferSheetState extends State<_TransferSheet> {
   bool _feeEdited = false;
   bool _saving = false;
 
-  bool get _isCashOut =>
-      walletInfo(_from).isMobileWallet && _to == 'cash';
+  bool get _isCashOut => walletInfo(_from).isMobileWallet && _to == 'cash';
 
   @override
   void initState() {
@@ -548,9 +798,9 @@ class _TransferSheetState extends State<_TransferSheet> {
               const SizedBox(height: 6),
               Text(
                 'cash_out_rate_hint'.tr,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
               ),
             ],
             if (amount > 0 && fee > 0) ...[

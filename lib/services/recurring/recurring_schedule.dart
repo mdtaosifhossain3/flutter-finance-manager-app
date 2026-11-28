@@ -18,7 +18,9 @@ class RecurringSchedule {
       return DateTime(t.year, t.month, t.day + diff);
     }
     final thisMonth = _monthDay(t.year, t.month, day);
-    return thisMonth.isBefore(t) ? _monthDay(t.year, t.month + 1, day) : thisMonth;
+    return thisMonth.isBefore(t)
+        ? _monthDay(t.year, t.month + 1, day)
+        : thisMonth;
   }
 
   static DateTime next(DateTime from, RecurringFrequency frequency, int day) {

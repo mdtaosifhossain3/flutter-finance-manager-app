@@ -20,10 +20,7 @@ class CustomCategoryModel {
   });
 
   /// Convert IconData back from stored fields
-  IconData get iconData => IconData(
-    iconCodePoint,
-    fontFamily: iconFontFamily,
-  );
+  IconData get iconData => IconData(iconCodePoint, fontFamily: iconFontFamily);
 
   /// Convert color back from int
   Color get color => Color(colorValue);

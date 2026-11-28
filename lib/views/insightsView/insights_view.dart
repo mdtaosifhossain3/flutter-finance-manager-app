@@ -43,9 +43,7 @@ class InsightsData {
         .where((t) => inMonth(t.date, now.year, now.month))
         .toList();
     final lastMonth = all
-        .where(
-          (t) => inMonth(t.date, lastMonthDate.year, lastMonthDate.month),
-        )
+        .where((t) => inMonth(t.date, lastMonthDate.year, lastMonthDate.month))
         .toList();
 
     final insights = InsightsService.compute(
@@ -149,7 +147,10 @@ class _InsightsViewState extends State<InsightsView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('insights_load_failed'.tr, textAlign: TextAlign.center),
+                    Text(
+                      'insights_load_failed'.tr,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: () =>

@@ -17,23 +17,50 @@ class WalletCalculator {
 
   /// Balances for the wallets in [openings] plus any wallet that has
   /// activity, in the order of [allWallets].
+  ///
+  /// A wallet only counts entries from its start date on, so months before
+  /// the user started tracking it don't pull the balance down. [since]
+  /// gives the start of wallets without a saved one; null counts all time.
   static List<WalletBalance> balances({
     required Map<String, int> openings,
     required List<TransactionModel> transactions,
     required List<WalletTransfer> transfers,
+    Map<String, DateTime> starts = const {},
+    DateTime? since,
+    DateTime? now,
   }) {
+    final today = now ?? DateTime.now();
+    final monthStart = DateTime(today.year, today.month);
+    DateTime? startOf(String m) => starts[m] ?? since;
+    bool counts(String m, DateTime d) {
+      final s = startOf(m);
+      return s == null || !d.isBefore(s);
+    }
+
     final income = <String, int>{};
     final expense = <String, int>{};
     final tIn = <String, int>{};
     final tOut = <String, int>{};
+    final monthIn = <String, int>{};
+    final monthOut = <String, int>{};
+    void add(Map<String, int> map, String m, int v) =>
+        map[m] = (map[m] ?? 0) + v;
 
     for (final t in transactions) {
-      final map = t.type == TransactionType.income ? income : expense;
-      map[t.paymentMethod] = (map[t.paymentMethod] ?? 0) + t.amount;
+      final m = t.paymentMethod;
+      final isIncome = t.type == TransactionType.income;
+      if (counts(m, t.date)) add(isIncome ? income : expense, m, t.amount);
+      if (!t.date.isBefore(monthStart)) {
+        add(isIncome ? monthIn : monthOut, m, t.amount);
+      }
     }
     for (final t in transfers) {
-      tOut[t.fromMethod] = (tOut[t.fromMethod] ?? 0) + t.amount;
-      tIn[t.toMethod] = (tIn[t.toMethod] ?? 0) + t.amount;
+      if (counts(t.fromMethod, t.date)) add(tOut, t.fromMethod, t.amount);
+      if (counts(t.toMethod, t.date)) add(tIn, t.toMethod, t.amount);
+      if (!t.date.isBefore(monthStart)) {
+        add(monthOut, t.fromMethod, t.amount);
+        add(monthIn, t.toMethod, t.amount);
+      }
     }
 
     final used = {
@@ -61,11 +88,10 @@ class WalletCalculator {
           expense: expense[m] ?? 0,
           transferIn: tIn[m] ?? 0,
           transferOut: tOut[m] ?? 0,
+          monthIn: monthIn[m] ?? 0,
+          monthOut: monthOut[m] ?? 0,
+          since: startOf(m),
         ),
     ];
   }
-
-  /// Opening balance that makes [wallet] show [actualBalance] now.
-  static int openingFor(WalletBalance wallet, int actualBalance) =>
-      actualBalance - (wallet.balance - wallet.opening);
 }

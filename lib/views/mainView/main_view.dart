@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:finance_manager_app/config/myColors/app_colors.dart';
-import 'package:finance_manager_app/config/routes/routes_name.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:finance_manager_app/services/autoSync/auto_sync_service.dart';
 import 'package:finance_manager_app/services/home_widget_service.dart';
+import 'package:finance_manager_app/services/pro/pro_service.dart';
 import 'package:finance_manager_app/services/share_intent_service.dart';
 import 'package:finance_manager_app/views/autoSyncView/auto_sync_popup.dart';
 import 'package:finance_manager_app/views/smsImportView/sms_import_view.dart';
@@ -12,6 +12,8 @@ import 'package:finance_manager_app/views/aiVIew/add_with_ai.dart';
 import 'package:finance_manager_app/views/categoryView/category_view.dart';
 import 'package:finance_manager_app/views/homeView/home_view.dart';
 import 'package:finance_manager_app/views/moreView/more_view.dart';
+import 'package:finance_manager_app/views/proView/pro_features.dart';
+import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
 import 'package:finance_manager_app/views/reportView/report_view.dart';
 import 'package:finance_manager_app/views/settingView/setting_view.dart';
 import 'package:flutter/material.dart';
@@ -67,14 +69,29 @@ class _MainViewState extends State<MainView>
       onDetected: showAutoSyncPopup,
       onOpenRequested: handleAutoSyncOpenRequest,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openIncoming());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openIncoming();
+      // Android may have closed the app while the user was in bKash.
+      ProPurchaseReturn.confirm();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _wasInBackground = true;
     // An SMS may have been shared into the app while it was in background.
-    if (state == AppLifecycleState.resumed) _openIncoming();
+    if (state == AppLifecycleState.resumed) {
+      _openIncoming();
+      // Only a real return counts: a brief focus change mid-launch would
+      // report the payment as failed before bKash had even opened.
+      if (_wasInBackground) {
+        _wasInBackground = false;
+        ProPurchaseReturn.confirm();
+      }
+    }
   }
+
+  bool _wasInBackground = false;
 
   StreamSubscription<Uri?>? _widgetClicks;
   bool _checkedWidgetLaunch = false;
@@ -84,7 +101,7 @@ class _MainViewState extends State<MainView>
   Future<void> _openIncoming() async {
     final shared = await ShareIntentService.takeSharedText();
     if (shared != null && mounted) {
-      Get.to(() => SmsImportView(initialText: shared));
+      await ProGate.run(() => Get.to(() => SmsImportView(initialText: shared)));
       return;
     }
     await handleAutoSyncOpenRequest();
@@ -99,9 +116,9 @@ class _MainViewState extends State<MainView>
     if (uri == null || !mounted) return;
     final link = uri.toString();
     if (link == HomeWidgetService.addUri) {
-      Get.to(() => const AddWithAiScreen());
+      ProGate.run(() => Get.to(() => const AddWithAiScreen()));
     } else if (link == HomeWidgetService.voiceUri) {
-      Get.to(() => const AddWithAiScreen(startVoice: true));
+      ProGate.run(() => Get.to(() => const AddWithAiScreen(startVoice: true)));
     }
   }
 
@@ -155,10 +172,10 @@ class _MainViewState extends State<MainView>
                   icon: Icons.auto_awesome_rounded,
                   title: 'add_with_ai'.tr,
                   subtitle: 'smart_categorization'.tr,
-                  onTap: () async {
+                  isPremium: true,
+                  onTap: () {
                     Navigator.pop(context);
-
-                    Get.to(AddWithAiScreen());
+                    ProGate.run(() => Get.to(() => const AddWithAiScreen()));
                   },
                 ),
                 const SizedBox(height: 12),
@@ -166,9 +183,10 @@ class _MainViewState extends State<MainView>
                   icon: Icons.sms_outlined,
                   title: 'sms_import'.tr,
                   subtitle: 'sms_import_subtitle'.tr,
+                  isPremium: true,
                   onTap: () {
                     Navigator.pop(context);
-                    Get.to(() => const SmsImportView());
+                    ProGate.run(() => Get.to(() => const SmsImportView()));
                   },
                 ),
                 const SizedBox(height: 12),
@@ -195,6 +213,7 @@ class _MainViewState extends State<MainView>
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    bool isPremium = false,
   }) {
     return Material(
       color: Colors.transparent,
@@ -231,6 +250,10 @@ class _MainViewState extends State<MainView>
                   ],
                 ),
               ),
+              if (isPremium && !ProService.instance.isPro) ...[
+                const ProBadge(),
+                const SizedBox(width: 8),
+              ],
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: AppColors.textMuted,
@@ -354,92 +377,14 @@ class _MainViewState extends State<MainView>
                         crossAxisSpacing: 20,
                         childAspectRatio: 0.85,
                         children: [
-                          _proItem(
-                            icon: Icons.auto_awesome_rounded,
-                            label: 'add_with_ai'.tr,
-                            color: Colors.indigo,
-                            onTap: () => Get.to(AddWithAiScreen()),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.arrowsSpin,
-                            label: 'auto_sync_short'.tr,
-                            color: const Color(0xFF0EA5E9),
-                            onTap: () => Get.toNamed(RoutesName.autoSyncView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.receipt,
-                            label: 'receipt_short'.tr,
-                            color: Colors.blueGrey,
-                            onTap: () =>
-                                Get.toNamed(RoutesName.receiptScanView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.handshake,
-                            label: 'given_taken'.tr,
-                            color: Colors.blue,
-                            onTap: () => Get.toNamed(RoutesName.givenTakenView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.wallet,
-                            label: 'budget'.tr,
-                            color: Colors.green,
-                            onTap: () => Get.toNamed(RoutesName.budgetView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.bell,
-                            label: 'reminder'.tr,
-                            color: Colors.orange,
-                            onTap: () => Get.toNamed(RoutesName.reminderView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.piggyBank,
-                            label: 'savings'.tr,
-                            color: Colors.purple,
-                            onTap: () => Get.toNamed(RoutesName.savingsView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.noteSticky,
-                            label: 'note'.tr,
-                            color: Colors.teal,
-                            onTap: () => Get.toNamed(RoutesName.noteView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.moneyBillTransfer,
-                            label: 'wallets'.tr,
-                            color: const Color(0xFFE2136E),
-                            onTap: () => Get.toNamed(RoutesName.walletView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.arrowsRotate,
-                            label: 'recurring_short'.tr,
-                            color: Colors.brown,
-                            onTap: () => Get.toNamed(RoutesName.recurringView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.chartLine,
-                            label: 'insights'.tr,
-                            color: Colors.deepOrange,
-                            onTap: () => Get.toNamed(RoutesName.insightsView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.basketShopping,
-                            label: 'bazar_short'.tr,
-                            color: Colors.lightGreen,
-                            onTap: () => Get.toNamed(RoutesName.bazarListView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.gift,
-                            label: 'festival_short'.tr,
-                            color: Colors.pink,
-                            onTap: () =>
-                                Get.toNamed(RoutesName.festivalPlannerView),
-                          ),
-                          _proItem(
-                            icon: FontAwesomeIcons.mosque,
-                            label: 'zakat_short'.tr,
-                            color: Colors.cyan,
-                            onTap: () => Get.toNamed(RoutesName.zakatView),
-                          ),
+                          for (final feature in proFeatures)
+                            if (feature.inProSheet)
+                              _proItem(
+                                icon: feature.icon,
+                                label: feature.titleKey.tr,
+                                color: feature.color,
+                                onTap: feature.open,
+                              ),
                         ],
                       ),
                     ],
@@ -468,7 +413,7 @@ class _MainViewState extends State<MainView>
       child: InkWell(
         onTap: () {
           Navigator.pop(context);
-          onTap();
+          ProGate.run(onTap);
         },
         borderRadius: BorderRadius.circular(20),
         child: Column(
