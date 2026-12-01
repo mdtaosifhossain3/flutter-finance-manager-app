@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/models/notificationModel/notification_model.dart';
+import 'package:finance_manager_app/models/notification_model/notification_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';

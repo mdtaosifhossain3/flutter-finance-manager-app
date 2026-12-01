@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:finance_manager_app/services/autoSync/auto_sync_service.dart';
+import 'package:finance_manager_app/services/auto_sync/auto_sync_service.dart';
 import 'package:finance_manager_app/services/bkash/bkash_subscription_service.dart';
 import 'package:finance_manager_app/services/reminder_helper.dart';
 import 'package:flutter/foundation.dart';

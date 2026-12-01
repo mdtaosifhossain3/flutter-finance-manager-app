@@ -1,6 +1,6 @@
 import 'package:finance_manager_app/config/db/local/category_db/add_transaction_db_helper.dart';
 import 'package:finance_manager_app/config/db/local/receipt_db/receipt_db_helper.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
 import 'package:finance_manager_app/services/home_widget_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

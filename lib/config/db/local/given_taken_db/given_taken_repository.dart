@@ -1,6 +1,6 @@
 import 'package:finance_manager_app/config/db/local/given_taken_db/given_taken_db_helper.dart';
-import 'package:finance_manager_app/models/givenTakenModel/contact_lend_model.dart';
-import 'package:finance_manager_app/models/givenTakenModel/lend_transaction_model.dart';
+import 'package:finance_manager_app/models/given_taken_model/contact_lend_model.dart';
+import 'package:finance_manager_app/models/given_taken_model/lend_transaction_model.dart';
 
 class GivenTakenRepository {
   final GivenTakenDbHelper _dbHelper = GivenTakenDbHelper();

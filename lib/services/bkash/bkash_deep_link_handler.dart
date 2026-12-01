@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:finance_manager_app/services/analytics/analytics_service.dart';
 import 'package:finance_manager_app/services/pro/pro_service.dart';
-import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
+import 'package:finance_manager_app/views/pro_view/pro_upgrade_dialog.dart';
 import 'package:flutter/material.dart';
 
 /// Handles the deep link redirect from BDApps bKash subscription flow.

@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../models/categoryModel/transaction_model.dart';
+import '../../models/category_model/transaction_model.dart';
 import 'transaction_provider.dart';
 
 class CategoryItemProvider extends ChangeNotifier {

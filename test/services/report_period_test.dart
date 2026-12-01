@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/models/notificationModel/notification_model.dart';
+import 'package:finance_manager_app/models/notification_model/notification_model.dart';
 import 'package:finance_manager_app/services/report_pdf_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 

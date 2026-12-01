@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:finance_manager_app/config/db/local/category_db/add_transaction_db_helper.dart';
-import 'package:finance_manager_app/config/enums/enums.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';

@@ -1,10 +1,10 @@
 import 'package:finance_manager_app/config/db/local/notification_db/notification_db_helper.dart';
-import 'package:finance_manager_app/models/notificationModel/notification_model.dart';
+import 'package:finance_manager_app/models/notification_model/notification_model.dart';
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
-import 'package:finance_manager_app/providers/reportProvider/report_provider.dart';
+import 'package:finance_manager_app/providers/report_provider/report_provider.dart';
 import 'package:finance_manager_app/services/report_pdf_service.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
-import 'package:finance_manager_app/views/mainView/main_view.dart';
+import 'package:finance_manager_app/views/main_view/main_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';

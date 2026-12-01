@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/config/myColors/app_colors.dart';
+import 'package:finance_manager_app/app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 

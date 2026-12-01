@@ -4,7 +4,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/receiptModel/receipt_model.dart';
+import '../../../../models/receipt_model/receipt_model.dart';
 import '../../../../services/uid_service.dart';
 
 /// Receipt photos and what was read from them, one row per transaction.

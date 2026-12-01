@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:finance_manager_app/services/app_data_service.dart';
 import 'package:finance_manager_app/services/pro/pro_service.dart';
 import 'package:finance_manager_app/services/uid_service.dart';
-import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
+import 'package:finance_manager_app/views/pro_view/pro_upgrade_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

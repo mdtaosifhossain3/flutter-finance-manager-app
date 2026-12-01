@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/models/categoryModel/category_item_model.dart';
+import 'package:finance_manager_app/models/category_model/category_item_model.dart';
 import 'package:flutter/material.dart';
 
 final List<CategoryItemModel> categoryItems = [

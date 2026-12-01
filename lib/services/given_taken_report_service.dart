@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:finance_manager_app/models/givenTakenModel/contact_lend_model.dart';
-import 'package:finance_manager_app/models/givenTakenModel/lend_transaction_model.dart';
+import 'package:finance_manager_app/models/given_taken_model/contact_lend_model.dart';
+import 'package:finance_manager_app/models/given_taken_model/lend_transaction_model.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:finance_manager_app/widgets/simple_recipt_widget.dart';
 import 'package:flutter/services.dart';

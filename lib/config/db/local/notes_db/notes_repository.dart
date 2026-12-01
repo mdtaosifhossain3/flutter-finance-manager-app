@@ -1,4 +1,4 @@
-import '../../../../models/noteModel/note_model.dart';
+import '../../../../models/note_model/note_model.dart';
 import 'notes_db_helper.dart';
 
 class NotesRepository {

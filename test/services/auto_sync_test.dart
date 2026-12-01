@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/services/autoSync/auto_sync_service.dart';
+import 'package:finance_manager_app/services/auto_sync/auto_sync_service.dart';
 import 'package:finance_manager_app/services/parser/sms_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 

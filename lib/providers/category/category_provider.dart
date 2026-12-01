@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../config/enums/enums.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
 
 class CategoryProvider extends ChangeNotifier {
   TransactionType selectedType = TransactionType.expense;

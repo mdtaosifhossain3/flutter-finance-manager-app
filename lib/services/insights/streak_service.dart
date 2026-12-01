@@ -1,5 +1,5 @@
-import 'package:finance_manager_app/config/enums/enums.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
 
 class StreakStats {
   /// Consecutive days with at least one entry, ending today (or yesterday,

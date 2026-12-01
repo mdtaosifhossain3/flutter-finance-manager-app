@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:finance_manager_app/config/db/local/category_db/add_transaction_db_helper.dart';
-import 'package:finance_manager_app/config/enums/enums.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
 import 'package:finance_manager_app/providers/category/transaction_provider.dart';
 import 'package:finance_manager_app/utils/helper_functions.dart';
 import 'package:flutter/material.dart';

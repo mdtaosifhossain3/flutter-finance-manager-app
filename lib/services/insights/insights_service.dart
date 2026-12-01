@@ -1,5 +1,5 @@
-import 'package:finance_manager_app/config/enums/enums.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
 
 /// One plain-language insight. [key] is a translation key and [params] fill
 /// its @placeholders (numbers as plain digits, `category` as a category key,

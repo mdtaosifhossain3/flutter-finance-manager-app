@@ -4,7 +4,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/walletModel/wallet_models.dart';
+import '../../../../models/wallet_model/wallet_models.dart';
 import '../../../../services/uid_service.dart';
 
 class WalletDbHelper {

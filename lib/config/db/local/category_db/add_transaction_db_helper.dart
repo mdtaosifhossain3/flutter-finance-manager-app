@@ -5,7 +5,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/categoryModel/transaction_model.dart';
+import '../../../../models/category_model/transaction_model.dart';
 import '../../../../services/uid_service.dart';
 
 class AddTransactionDbHelper {

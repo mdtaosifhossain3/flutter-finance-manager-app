@@ -1,6 +1,6 @@
-import 'package:finance_manager_app/config/enums/enums.dart';
-import 'package:finance_manager_app/models/categoryModel/transaction_model.dart';
-import 'package:finance_manager_app/models/walletModel/wallet_models.dart';
+import 'package:finance_manager_app/core/domain/transaction_type.dart';
+import 'package:finance_manager_app/models/category_model/transaction_model.dart';
+import 'package:finance_manager_app/models/wallet_model/wallet_models.dart';
 
 class WalletCalculator {
   /// Cash-out charge (percent) suggested per wallet. Users can change it,

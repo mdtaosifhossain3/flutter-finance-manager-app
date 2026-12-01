@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/budgetModel/budget_category_model.dart';
-import '../../../../models/budgetModel/budget_model.dart';
+import '../../../../models/budget_model/budget_category_model.dart';
+import '../../../../models/budget_model/budget_model.dart';
 import '../../../../services/uid_service.dart';
 
 class AddBudgetDbHelper {

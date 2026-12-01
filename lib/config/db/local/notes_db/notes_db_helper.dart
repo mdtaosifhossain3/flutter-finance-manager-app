@@ -5,7 +5,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/noteModel/note_model.dart';
+import '../../../../models/note_model/note_model.dart';
 import '../../../../services/uid_service.dart';
 
 class NotesDbHelper {

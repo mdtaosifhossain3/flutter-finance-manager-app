@@ -4,7 +4,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../models/recurringModel/recurring_item_model.dart';
+import '../../../../models/recurring_model/recurring_item_model.dart';
 import '../../../../services/uid_service.dart';
 
 class RecurringDbHelper {

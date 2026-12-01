@@ -1,14 +1,14 @@
 import 'dart:math';
 
 import 'package:finance_manager_app/config/db/local/notification_db/notification_db_helper.dart';
-import 'package:finance_manager_app/data/tipsData/tips_data.dart';
-import 'package:finance_manager_app/models/notificationModel/notification_model.dart';
-import 'package:finance_manager_app/models/recurringModel/recurring_item_model.dart';
+import 'package:finance_manager_app/data/tips_data/tips_data.dart';
+import 'package:finance_manager_app/models/notification_model/notification_model.dart';
+import 'package:finance_manager_app/models/recurring_model/recurring_item_model.dart';
 import 'package:finance_manager_app/services/pro/pro_service.dart';
-import 'package:finance_manager_app/views/insightsView/insights_view.dart';
-import 'package:finance_manager_app/views/proView/pro_upgrade_dialog.dart';
-import 'package:finance_manager_app/views/recurringView/recurring_view.dart';
-import 'package:finance_manager_app/views/reminderView/reminder_view.dart';
+import 'package:finance_manager_app/views/insights_view/insights_view.dart';
+import 'package:finance_manager_app/views/pro_view/pro_upgrade_dialog.dart';
+import 'package:finance_manager_app/views/recurring_view/recurring_view.dart';
+import 'package:finance_manager_app/views/reminder_view/reminder_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';

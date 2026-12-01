@@ -1,4 +1,4 @@
-import 'package:finance_manager_app/models/bazarModel/bazar_quantity.dart';
+import 'package:finance_manager_app/models/bazar_model/bazar_quantity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

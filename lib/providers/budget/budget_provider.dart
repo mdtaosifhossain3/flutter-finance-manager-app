@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/budgetModel/budget_category_model.dart';
-import '../../models/budgetModel/budget_model.dart';
+import '../../models/budget_model/budget_category_model.dart';
+import '../../models/budget_model/budget_model.dart';
 import '../../services/reminder_helper.dart';
 
 class BudgetProvider with ChangeNotifier {
